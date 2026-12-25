@@ -1,0 +1,73 @@
+openapi: 3.1.0
+info:
+  title: Time Matter Digital Finance API
+  version: 1.0.0
+  description: Versioned REST API backing the Public Website, Customer Portal, Employee CRM, Admin Centre, and separate HR Recruitment Dashboard.
+servers:
+  - url: /api/v1
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user and issue HMAC-signed HttpOnly session cookie
+  /auth/register:
+    post:
+      summary: Register a customer account with explicit privacy consent
+  /auth/logout:
+    post:
+      summary: Clear active session cookie
+  /auth/me:
+    get:
+      summary: Return current authenticated user profile
+  /auth/otp:
+    post:
+      summary: Send or verify sandbox OTP challenge (REGISTER, LOGIN, ASSISTED_CONSENT)
+  /applications:
+    get:
+      summary: List loan applications scoped by RBAC and assignment
+    post:
+      summary: Create self-service or agent-assisted loan application (consent required)
+  /applications/{id}:
+    get:
+      summary: Fetch single application with strict IDOR enforcement
+    patch:
+      summary: Update status (state machine validated), notes, follow-ups, KYC sandbox check, assignment, or document review
+  /documents:
+    post:
+      summary: Upload customer document to private sandbox vault with SHA-256 checksum
+  /documents/{id}/token:
+    post:
+      summary: Issue short-lived 60-second signed token for preview/download
+  /documents/file:
+    get:
+      summary: Stream private document using verified short-lived signed token
+  /financial/calculate:
+    post:
+      summary: Calculate EMI + amortization schedule or FOIR/LTV eligibility
+  /public/enquiry:
+    post:
+      summary: Submit Quick Lead Enquiry, Insurance enquiry, Credit Card referral, or general contact form
+  /public/grievance:
+    post:
+      summary: Submit customer grievance and generate tracking ticket
+  /hr/jobs:
+    get:
+      summary: List active public career openings
+  /hr/applications:
+    post:
+      summary: Submit employee recruitment application with optional resume upload
+    get:
+      summary: List recruitment applications (HR_ADMIN and SUPER_ADMIN only)
+  /hr/applications/{id}:
+    patch:
+      summary: Update recruitment status, interview date, or internal HR note
+  /hr/resume:
+    get:
+      summary: Download candidate resume via authorized HR session
+  /admin/overview:
+    get:
+      summary: Return real DB aggregates, employees, products, lenders, grievances, enquiries, and audit logs
+  /admin/employees:
+    post:
+      summary: Create employee account (SUPER_ADMIN only)
+    patch:
+      summary: Activate or deactivate employee account (SUPER_ADMIN only)
