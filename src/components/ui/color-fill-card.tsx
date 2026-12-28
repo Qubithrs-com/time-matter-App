@@ -42,14 +42,14 @@ export const ColorFillCard: React.FC<ColorFillCardProps> = ({
   title,
   description,
   icon,
-  baseColor = "#080808",
-  fillColor = "#ffffff",
-  textColor = "#ffffff",
-  fillTextColor = "#000000",
-  secondaryTextColor = "#a1a1aa",
-  fillSecondaryTextColor = "#18181b",
+  baseColor = "linear-gradient(155deg, rgba(18, 20, 27, 0.92) 0%, rgba(10, 11, 15, 0.88) 100%)",
+  fillColor = "radial-gradient(120% 90% at 50% 100%, rgba(255, 61, 0, 0.14) 0%, rgba(18, 20, 27, 0.96) 75%)",
+  textColor = "#fcfcfd",
+  fillTextColor = "#fcfcfd",
+  secondaryTextColor = "#8b8d98",
+  fillSecondaryTextColor = "#d1d5db",
   borderColor = "rgba(255, 255, 255, 0.12)",
-  fillBorderColor = "transparent",
+  fillBorderColor = "rgba(255, 61, 0, 0.45)",
   glowColor = "transparent",
   glow = false,
   duration = 2200,
@@ -151,23 +151,28 @@ export const ColorFillCard: React.FC<ColorFillCardProps> = ({
       role={role ?? (trigger === "click" ? "button" : "region")}
       aria-pressed={trigger === "click" ? isFilled : undefined}
       className={cn(
-        "relative box-border overflow-hidden rounded-[18px] p-7 cursor-pointer outline-none select-none isolate transition-all duration-500",
+        "relative box-border overflow-hidden rounded-[22px] p-7 cursor-pointer outline-none select-none isolate backdrop-blur-2xl transition-all duration-500",
         className
       )}
       style={{
-        backgroundColor: baseColor,
+        background: baseColor,
         borderWidth: "1px",
         borderStyle: "solid",
         borderColor: isFilled ? fillBorderColor : borderColor,
         transform: isFilled ? `translateY(${lift}px)` : "translateY(0)",
         boxShadow:
           isFilled && glow
-            ? `0 16px 40px -10px ${glowColor}, 0 0 24px -4px ${glowColor}`
-            : "none",
+            ? `0 28px 80px -24px rgba(0, 0, 0, 0.92), 0 0 28px -6px ${glowColor}, inset 0 1px 0 rgba(255, 255, 255, 0.12)`
+            : "0 28px 80px -24px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
         ...style,
       }}
       {...restProps}
     >
+      {/* Signature top signal shimmer matching the Sign In card */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-px bg-[linear-gradient(90deg,transparent,rgba(255,61,0,0.55),transparent)]"
+      />
       {/* Radial flood overlay */}
       <div
         className="pointer-events-none absolute inset-0 z-[1] rounded-[inherit] will-change-[clip-path]"

@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OriginButton } from "@/components/ui/origin-button";
 import { ColorFillCard } from "@/components/ui/color-fill-card";
+import { AuthForm } from "@/components/ui/sign-in";
 import { BrexUnderlineTabs } from "@/components/ui/brex-elements";
 import { CARD_DARK_GLASS, CARD_DARK_TO_LIGHT, CARD_SURFACE_LIGHT } from "@/lib/card-presets";
 import {
@@ -125,16 +126,16 @@ export function CustomerPortalPage() {
       <SiteHeader />
       <main className="mx-auto min-h-[calc(100dvh-66px)] w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         {loading ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-10 text-center text-sm text-[#60646c] cursor-default select-text">Loading portal...</ColorFillCard>
+          <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-10 text-center text-sm text-[#8b8d98] cursor-default select-text">Loading portal...</ColorFillCard>
         ) : !user ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="mx-auto max-w-md rounded-xl p-8 text-center cursor-default select-text">
-            <h1 className="text-xl font-semibold text-[#15191e]">Customer portal</h1>
-            <p className="mt-2 text-sm text-[#60646c]">Sign in to track loan applications and manage documents.</p>
-            <OriginButton type="button" onClick={() => navigate("/login")} className={`mt-5 h-10 rounded-lg px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}>Sign in</OriginButton>
-          </ColorFillCard>
+          <AuthForm
+            title="Customer portal"
+            description="Sign in to track loan applications, upload KYC documents, and manage consents."
+            onAuthSuccess={() => load()}
+          />
         ) : (
           <div className="space-y-6">
-            <ColorFillCard {...CARD_DARK_GLASS} className="rounded-xl p-6 text-white shadow-sm cursor-default select-text">
+            <ColorFillCard {...CARD_DARK_GLASS} className="rounded-[22px] p-6 text-white cursor-default select-text">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#ff6b18]">Customer Portal</span>
@@ -178,48 +179,48 @@ export function CustomerPortalPage() {
 
               <div className="lg:col-span-7">
                 {detail ? (
-                  <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-5 cursor-default select-text">
+                  <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-5 sm:p-6 cursor-default select-text">
                     <div className="space-y-5">
-                      <div className="flex items-start justify-between border-b border-[rgba(66,87,138,0.12)] pb-4">
+                      <div className="flex items-start justify-between border-b border-white/10 pb-4">
                         <div>
-                          <div className="font-mono text-xs text-[#60646c]">{detail.application.referenceNumber}</div>
-                          <h2 className="text-lg font-semibold text-[#15191e]">{detail.application.loanCategory.replaceAll("_", " ")} loan</h2>
-                          <div className="text-xs text-[#60646c]">Advisor: {detail.application.assignedEmployeeName || "Pending"}</div>
+                          <div className="font-mono text-xs text-[#8b8d98]">{detail.application.referenceNumber}</div>
+                          <h2 className="text-lg font-semibold text-[#fcfcfd]">{detail.application.loanCategory.replaceAll("_", " ")} loan</h2>
+                          <div className="text-xs text-[#8b8d98]">Advisor: {detail.application.assignedEmployeeName || "Pending"}</div>
                         </div>
                         <StatusBadge status={detail.application.status} />
                       </div>
 
-                      <div className="space-y-3 rounded-lg bg-[#f3f3f7] p-4">
-                        <div className="text-sm font-semibold text-[#15191e]">Document upload</div>
+                      <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                        <div className="text-sm font-semibold text-[#fcfcfd]">Document upload</div>
                         <div className="flex flex-col gap-2 sm:flex-row">
-                          <select value={docType} onChange={(e) => setDocType(e.target.value)} className="h-9 rounded-lg border border-[rgba(66,87,138,0.18)] bg-white px-2.5 text-xs focus:border-[#006ef5] focus:outline-none">
-                            <option value="SALARY_SLIP">Salary slip</option>
-                            <option value="BANK_STATEMENT">Bank statement</option>
-                            <option value="PAN_COPY">PAN verification copy</option>
-                            <option value="PROPERTY_DOC">Property document</option>
+                          <select value={docType} onChange={(e) => setDocType(e.target.value)} className="h-9 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 text-xs text-[#fcfcfd] focus:border-[#ff3d00] focus:outline-none">
+                            <option value="SALARY_SLIP" className="bg-[#101218] text-[#fcfcfd]">Salary slip</option>
+                            <option value="BANK_STATEMENT" className="bg-[#101218] text-[#fcfcfd]">Bank statement</option>
+                            <option value="PAN_COPY" className="bg-[#101218] text-[#fcfcfd]">PAN verification copy</option>
+                            <option value="PROPERTY_DOC" className="bg-[#101218] text-[#fcfcfd]">Property document</option>
                           </select>
-                          <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#000710] px-4 text-xs font-medium text-white transition-colors hover:bg-[#101317]">
+                          <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#ff3d00] px-4 text-xs font-medium text-white transition-colors hover:bg-[#ff6b18]">
                             Upload file
                             <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" className="hidden" onChange={onUpload} />
                           </label>
                         </div>
                         <div className="space-y-2">
                           {detail.documents.map((d) => (
-                            <div key={d.id} className="flex items-center justify-between rounded-lg border border-[rgba(66,87,138,0.14)] bg-white p-2.5 text-xs">
+                            <div key={d.id} className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.04] p-2.5 text-xs text-[#d1d5db]">
                               <span>{d.documentType} ({d.verificationStatus})</span>
-                              <OriginButton type="button" onClick={() => downloadDoc(d.id)} className="h-7 rounded-md px-3 text-xs font-medium">Download</OriginButton>
+                              <OriginButton type="button" onClick={() => downloadDoc(d.id)} className={`h-7 rounded-md px-3 text-xs font-medium ${ORIGIN_BTN_DARK_GHOST}`}>Download</OriginButton>
                             </div>
                           ))}
                         </div>
                       </div>
 
                       <div>
-                        <div className="mb-2 text-sm font-semibold text-[#15191e]">Status history</div>
-                        <ol className="space-y-2 border-l border-[rgba(66,87,138,0.2)] pl-4 text-xs">
+                        <div className="mb-2 text-sm font-semibold text-[#fcfcfd]">Status history</div>
+                        <ol className="space-y-2 border-l border-white/15 pl-4 text-xs">
                           {detail.history.map((h) => (
                             <li key={h.id}>
-                              <div className="font-semibold text-[#15191e]">{STATUS_LABELS[h.toStatus] || h.toStatus}</div>
-                              <div className="text-[#60646c]">{h.note}</div>
+                              <div className="font-semibold text-[#fcfcfd]">{STATUS_LABELS[h.toStatus] || h.toStatus}</div>
+                              <div className="text-[#8b8d98]">{h.note}</div>
                             </li>
                           ))}
                         </ol>
@@ -227,7 +228,7 @@ export function CustomerPortalPage() {
                     </div>
                   </ColorFillCard>
                 ) : (
-                  <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-8 text-center text-sm text-[#60646c] cursor-default select-text">Select an application.</ColorFillCard>
+                  <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-8 text-center text-sm text-[#8b8d98] cursor-default select-text">Select an application.</ColorFillCard>
                 )}
               </div>
             </div>
@@ -404,16 +405,17 @@ export function EmployeePortalPage() {
       <SiteHeader />
       <main className="mx-auto min-h-[calc(100dvh-66px)] w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         {loading ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-10 text-center text-sm text-[#60646c] cursor-default select-text">Loading CRM...</ColorFillCard>
+          <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-10 text-center text-sm text-[#8b8d98] cursor-default select-text">Loading CRM...</ColorFillCard>
         ) : !user ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="mx-auto max-w-md rounded-xl p-8 text-center cursor-default select-text">
-            <h1 className="text-xl font-semibold text-[#15191e]">Employee CRM</h1>
-            <p className="mt-2 text-sm text-[#60646c]">Sign in with an authorized employee role.</p>
-            <OriginButton type="button" onClick={() => navigate("/login")} className={`mt-5 h-10 rounded-lg px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}>Sign in</OriginButton>
-          </ColorFillCard>
+          <AuthForm
+            title="Employee CRM"
+            description="Sign in with an authorized loan agent, reviewer, or manager account."
+            showRegisterLink={false}
+            onAuthSuccess={() => load()}
+          />
         ) : (
           <div className="space-y-5">
-            <ColorFillCard {...CARD_DARK_GLASS} className="rounded-xl p-6 text-white shadow-sm cursor-default select-text">
+            <ColorFillCard {...CARD_DARK_GLASS} className="rounded-[22px] p-6 text-white cursor-default select-text">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#ff6b18]">Employee &amp; Agent CRM</span>
@@ -434,12 +436,12 @@ export function EmployeePortalPage() {
             {msg && <div className="rounded-lg border border-emerald-200 bg-trust-50 px-4 py-2 text-sm text-trust-800">{msg}</div>}
             {err && <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{err}</div>}
 
-            <input placeholder="Search by name, reference, or mobile..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-10 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-white px-3 text-sm text-[#15191e] focus:border-[#006ef5] focus:outline-none focus:ring-1 focus:ring-[#006ef5] sm:max-w-sm" />
+            <input placeholder="Search by name, reference, or mobile..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00] sm:max-w-sm" />
 
-            <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden rounded-xl p-0 cursor-default select-text">
+            <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden p-0 cursor-default select-text">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px] text-left text-xs">
-                  <thead className="border-b border-[rgba(66,87,138,0.12)] bg-[#f9f9fb] text-[#60646c]">
+                  <thead className="border-b border-white/10 bg-white/[0.04] text-[#8b8d98]">
                     <tr>
                       <th className="px-4 py-3 font-medium">Reference</th>
                       <th className="px-4 py-3 font-medium">Customer</th>
@@ -450,17 +452,17 @@ export function EmployeePortalPage() {
                       <th className="px-4 py-3 text-right font-medium">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[rgba(66,87,138,0.1)] tabular-nums">
+                  <tbody className="divide-y divide-white/10 text-[#d1d5db] tabular-nums">
                     {apps.map((a) => (
-                      <tr key={a.id} className="hover:bg-[#f9f9fb]">
-                        <td className="px-4 py-3 font-mono">{a.referenceNumber}</td>
-                        <td className="px-4 py-3 font-semibold text-[#15191e]">{a.customerName}</td>
-                        <td className="px-4 py-3 text-[#60646c]">{maskMobileNumber(a.customerMobile)}</td>
+                      <tr key={a.id} className="hover:bg-white/[0.04]">
+                        <td className="px-4 py-3 font-mono text-[#c7cad4]">{a.referenceNumber}</td>
+                        <td className="px-4 py-3 font-semibold text-[#fcfcfd]">{a.customerName}</td>
+                        <td className="px-4 py-3 text-[#8b8d98]">{maskMobileNumber(a.customerMobile)}</td>
                         <td className="px-4 py-3">{a.loanCategory}</td>
-                        <td className="px-4 py-3 font-medium">{formatInr(a.requestedAmountInr)}</td>
+                        <td className="px-4 py-3 font-medium text-[#fcfcfd]">{formatInr(a.requestedAmountInr)}</td>
                         <td className="px-4 py-3"><StatusBadge status={a.status} /></td>
                         <td className="px-4 py-3 text-right">
-                          <OriginButton type="button" onClick={() => openApp(a.id)} className="h-7 rounded-md px-3 text-xs font-medium">View</OriginButton>
+                          <OriginButton type="button" onClick={() => openApp(a.id)} className={`h-7 rounded-md px-3 text-xs font-medium ${ORIGIN_BTN_DARK_GHOST}`}>View</OriginButton>
                         </td>
                       </tr>
                     ))}
@@ -470,28 +472,28 @@ export function EmployeePortalPage() {
             </ColorFillCard>
 
             {detail && (
-              <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-5 cursor-default select-text">
+              <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-5 sm:p-6 cursor-default select-text">
                 <div className="space-y-4">
-                  <div className="flex items-start justify-between border-b border-[rgba(66,87,138,0.12)] pb-3">
+                  <div className="flex items-start justify-between border-b border-white/10 pb-3">
                     <div>
-                      <div className="font-mono text-xs text-[#60646c]">{detail.application.referenceNumber}</div>
-                      <h2 className="text-lg font-semibold text-[#15191e]">{detail.application.customerName}</h2>
+                      <div className="font-mono text-xs text-[#8b8d98]">{detail.application.referenceNumber}</div>
+                      <h2 className="text-lg font-semibold text-[#fcfcfd]">{detail.application.customerName}</h2>
                     </div>
-                    <OriginButton type="button" onClick={() => setDetail(null)} className="h-7 rounded-md px-3 text-xs font-medium">Close</OriginButton>
+                    <OriginButton type="button" onClick={() => setDetail(null)} className={`h-7 rounded-md px-3 text-xs font-medium ${ORIGIN_BTN_DARK_GHOST}`}>Close</OriginButton>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <select value={nextStatus} onChange={(e) => setNextStatus(e.target.value)} className="h-9 rounded-lg border border-[rgba(66,87,138,0.18)] bg-white px-2.5 text-xs focus:border-[#006ef5] focus:outline-none">
-                      {detail.availableTransitions.map((s) => <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>)}
+                    <select value={nextStatus} onChange={(e) => setNextStatus(e.target.value)} className="h-9 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 text-xs text-[#fcfcfd] focus:border-[#ff3d00] focus:outline-none">
+                      {detail.availableTransitions.map((s) => <option key={s} value={s} className="bg-[#101218] text-[#fcfcfd]">{STATUS_LABELS[s] || s}</option>)}
                     </select>
-                    <input placeholder="Note..." value={note} onChange={(e) => setNote(e.target.value)} className="h-9 rounded-lg border border-[rgba(66,87,138,0.18)] px-3 text-xs focus:border-[#006ef5] focus:outline-none" />
-                    <OriginButton type="button" onClick={updateStatus} className={`h-9 rounded-lg px-4 text-xs font-semibold ${ORIGIN_BTN_OBSIDIAN}`}>Update status</OriginButton>
+                    <input placeholder="Note..." value={note} onChange={(e) => setNote(e.target.value)} className="h-9 rounded-lg border border-white/15 bg-white/[0.04] px-3 text-xs text-[#fcfcfd] placeholder:text-[#6d7480] focus:border-[#ff3d00] focus:outline-none" />
+                    <OriginButton type="button" onClick={updateStatus} className={`h-9 rounded-lg px-4 text-xs font-semibold ${ORIGIN_BTN_SIGNAL}`}>Update status</OriginButton>
                   </div>
                   <div className="space-y-2">
                     {detail.documents.map((d) => (
-                      <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[rgba(66,87,138,0.14)] p-3 text-xs">
+                      <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] p-3 text-xs text-[#d1d5db]">
                         <span>{d.documentType} ({d.verificationStatus})</span>
                         <div className="flex gap-2">
-                          <OriginButton type="button" onClick={() => downloadDoc(d.id)} className="h-7 rounded-md px-2.5 text-xs font-medium">Download</OriginButton>
+                          <OriginButton type="button" onClick={() => downloadDoc(d.id)} className={`h-7 rounded-md px-2.5 text-xs font-medium ${ORIGIN_BTN_DARK_GHOST}`}>Download</OriginButton>
                           <OriginButton type="button" onClick={() => reviewDoc(d.id, "APPROVED")} className={`h-7 rounded-md px-2.5 text-xs font-medium ${ORIGIN_BTN_EMERALD}`}>Approve</OriginButton>
                           <OriginButton type="button" onClick={() => reviewDoc(d.id, "REJECTED")} className={`h-7 rounded-md px-2.5 text-xs font-medium ${ORIGIN_BTN_DANGER}`}>Reject</OriginButton>
                         </div>
@@ -503,40 +505,40 @@ export function EmployeePortalPage() {
             )}
 
             {assistOpen && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-                <ColorFillCard {...CARD_SURFACE_LIGHT} className="w-full max-w-lg rounded-2xl p-6 shadow-2xl cursor-default select-text">
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+                <ColorFillCard {...CARD_SURFACE_LIGHT} className="w-full max-w-lg p-6 cursor-default select-text">
                   <div className="mb-3 flex items-center justify-between">
-                    <h2 className="text-base font-semibold text-[#15191e]">Assisted customer application</h2>
-                    <OriginButton type="button" onClick={() => setAssistOpen(false)} className="h-7 rounded-md px-2.5 text-xs font-medium">Close</OriginButton>
+                    <h2 className="text-base font-semibold text-[#fcfcfd]">Assisted customer application</h2>
+                    <OriginButton type="button" onClick={() => setAssistOpen(false)} className={`h-7 rounded-md px-2.5 text-xs font-medium ${ORIGIN_BTN_DARK_GHOST}`}>Close</OriginButton>
                   </div>
                   <form onSubmit={submitAssisted} className="space-y-3 text-sm">
-                    <input required placeholder="Customer full name" value={aName} onChange={(e) => setAName(e.target.value)} className="h-10 w-full rounded-lg border border-[rgba(66,87,138,0.18)] px-3 focus:border-[#006ef5] focus:outline-none" />
+                    <input required placeholder="Customer full name" value={aName} onChange={(e) => setAName(e.target.value)} className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 text-[#fcfcfd] placeholder:text-[#6d7480] focus:border-[#ff3d00] focus:outline-none" />
                     <div className="grid grid-cols-2 gap-3">
-                      <input required placeholder="10-digit mobile" value={aMobile} onChange={(e) => setAMobile(e.target.value)} className="h-10 rounded-lg border border-[rgba(66,87,138,0.18)] px-3 focus:border-[#006ef5] focus:outline-none" />
-                      <input required type="email" placeholder="Email" value={aEmail} onChange={(e) => setAEmail(e.target.value)} className="h-10 rounded-lg border border-[rgba(66,87,138,0.18)] px-3 focus:border-[#006ef5] focus:outline-none" />
+                      <input required placeholder="10-digit mobile" value={aMobile} onChange={(e) => setAMobile(e.target.value)} className="h-10 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-[#fcfcfd] placeholder:text-[#6d7480] focus:border-[#ff3d00] focus:outline-none" />
+                      <input required type="email" placeholder="Email" value={aEmail} onChange={(e) => setAEmail(e.target.value)} className="h-10 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-[#fcfcfd] placeholder:text-[#6d7480] focus:border-[#ff3d00] focus:outline-none" />
                     </div>
                     <div className="grid grid-cols-3 gap-2">
-                      <select value={aCat} onChange={(e) => setACat(e.target.value as LoanCategory)} className="h-10 rounded-lg border border-[rgba(66,87,138,0.18)] bg-white px-2">
-                        {LOAN_PRODUCTS.map((p) => <option key={p.id} value={p.category}>{p.shortTitle}</option>)}
+                      <select value={aCat} onChange={(e) => setACat(e.target.value as LoanCategory)} className="h-10 rounded-xl border border-white/15 bg-white/[0.05] px-2 text-[#fcfcfd]">
+                        {LOAN_PRODUCTS.map((p) => <option key={p.id} value={p.category} className="bg-[#101218] text-[#fcfcfd]">{p.shortTitle}</option>)}
                       </select>
-                      <input type="number" placeholder="Amount" value={aAmt} onChange={(e) => setAAmt(Number(e.target.value))} className="h-10 rounded-lg border border-[rgba(66,87,138,0.18)] px-2 tabular-nums" />
-                      <input type="number" placeholder="Income" value={aInc} onChange={(e) => setAInc(Number(e.target.value))} className="h-10 rounded-lg border border-[rgba(66,87,138,0.18)] px-2 tabular-nums" />
+                      <input type="number" placeholder="Amount" value={aAmt} onChange={(e) => setAAmt(Number(e.target.value))} className="h-10 rounded-xl border border-white/15 bg-white/[0.04] px-2 text-[#fcfcfd] tabular-nums" />
+                      <input type="number" placeholder="Income" value={aInc} onChange={(e) => setAInc(Number(e.target.value))} className="h-10 rounded-xl border border-white/15 bg-white/[0.04] px-2 text-[#fcfcfd] tabular-nums" />
                     </div>
-                    <div className="space-y-2 rounded-lg bg-[#f3f3f7] p-3 text-xs">
+                    <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs text-[#d1d5db]">
                       <div className="flex items-center justify-between">
                         <span>Customer OTP consent</span>
-                        <OriginButton type="button" onClick={sendOtp} className={`h-7 rounded px-3 text-xs font-semibold ${ORIGIN_BTN_OBSIDIAN}`}>Send OTP</OriginButton>
+                        <OriginButton type="button" onClick={sendOtp} className={`h-7 rounded px-3 text-xs font-semibold ${ORIGIN_BTN_SIGNAL}`}>Send OTP</OriginButton>
                       </div>
-                      {otpNotice && <div className="font-mono text-[#ff3d00]">{otpNotice}</div>}
+                      {otpNotice && <div className="font-mono text-[#ff8b66]">{otpNotice}</div>}
                       {challengeId && !otpVerified && (
                         <div className="flex gap-2">
-                          <input placeholder="6-digit OTP" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} className="h-8 flex-1 rounded border border-[rgba(66,87,138,0.18)] bg-white px-2" />
+                          <input placeholder="6-digit OTP" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} className="h-8 flex-1 rounded-lg border border-white/15 bg-white/[0.05] px-2 text-[#fcfcfd] placeholder:text-[#6d7480]" />
                           <OriginButton type="button" onClick={verifyOtp} className={`h-8 rounded px-3 text-xs font-semibold ${ORIGIN_BTN_EMERALD}`}>Verify</OriginButton>
                         </div>
                       )}
-                      {otpVerified && <div className="font-medium text-trust-700">Customer consent verified.</div>}
+                      {otpVerified && <div className="font-medium text-emerald-400">Customer consent verified.</div>}
                     </div>
-                    <OriginButton disabled={!otpVerified} type="submit" className={`h-10 w-full rounded-lg px-5 text-sm font-medium ${ORIGIN_BTN_EMERALD}`}>
+                    <OriginButton disabled={!otpVerified} type="submit" className={`h-10 w-full rounded-xl px-5 text-sm font-medium ${ORIGIN_BTN_EMERALD}`}>
                       Submit assisted application
                     </OriginButton>
                   </form>
@@ -594,16 +596,21 @@ export function AdminPortalPage() {
       <SiteHeader />
       <main className="mx-auto min-h-[calc(100dvh-66px)] w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         {loading ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-10 text-center text-sm text-[#60646c] cursor-default select-text">Loading admin centre...</ColorFillCard>
+          <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-10 text-center text-sm text-[#8b8d98] cursor-default select-text">Loading admin centre...</ColorFillCard>
         ) : !user || !data ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="mx-auto max-w-md rounded-xl p-8 text-center cursor-default select-text">
-            <h1 className="text-xl font-semibold text-[#15191e]">Administrator centre</h1>
-            <p className="mt-2 text-sm text-[#60646c]">Sign in with a Super Admin or Auditor account.</p>
-            <OriginButton type="button" onClick={() => navigate("/login")} className={`mt-5 h-10 rounded-lg px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}>Sign in</OriginButton>
-          </ColorFillCard>
+          <AuthForm
+            title="Administrator centre"
+            description={
+              user
+                ? `Signed in as ${user.email} (${user.role}). Authenticate with a Super Admin or Auditor account.`
+                : "Sign in with a Super Admin or Auditor account to access organization controls."
+            }
+            showRegisterLink={false}
+            onAuthSuccess={() => load()}
+          />
         ) : (
           <div className="space-y-6">
-            <ColorFillCard {...CARD_DARK_GLASS} className="rounded-xl p-6 text-white shadow-sm cursor-default select-text">
+            <ColorFillCard {...CARD_DARK_GLASS} className="rounded-[22px] p-6 text-white cursor-default select-text">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#ff6b18]">Administration</span>
@@ -629,16 +636,16 @@ export function AdminPortalPage() {
               <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
                   {Object.entries(data.metrics).map(([k, v]) => (
-                    <ColorFillCard key={k} {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="rounded-xl p-4">
+                    <ColorFillCard key={k} {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="rounded-[22px] p-4">
                       <div className="text-xs capitalize opacity-75">{k.replace(/([A-Z])/g, " $1")}</div>
                       <div className="mt-1 text-2xl font-semibold text-[#ff3d00] tabular-nums">{v}</div>
                     </ColorFillCard>
                   ))}
                 </div>
-                <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden rounded-xl p-0 cursor-default select-text">
+                <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden p-0 cursor-default select-text">
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[640px] text-left text-xs tabular-nums">
-                      <thead className="border-b border-[rgba(66,87,138,0.12)] bg-[#f9f9fb] text-[#60646c]">
+                      <thead className="border-b border-white/10 bg-white/[0.04] text-[#8b8d98]">
                         <tr>
                           <th className="px-4 py-3 font-medium">Reference</th>
                           <th className="px-4 py-3 font-medium">Customer</th>
@@ -647,11 +654,11 @@ export function AdminPortalPage() {
                           <th className="px-4 py-3 font-medium">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[rgba(66,87,138,0.1)]">
+                      <tbody className="divide-y divide-white/10 text-[#d1d5db]">
                         {data.applications.map((a) => (
-                          <tr key={a.id} className="hover:bg-[#f9f9fb]">
-                            <td className="px-4 py-3 font-mono">{a.referenceNumber}</td>
-                            <td className="px-4 py-3 font-medium text-[#15191e]">{a.customerName}</td>
+                          <tr key={a.id} className="hover:bg-white/[0.04]">
+                            <td className="px-4 py-3 font-mono text-[#c7cad4]">{a.referenceNumber}</td>
+                            <td className="px-4 py-3 font-medium text-[#fcfcfd]">{a.customerName}</td>
                             <td className="px-4 py-3">{a.loanCategory}</td>
                             <td className="px-4 py-3">{formatInr(a.requestedAmountInr)}</td>
                             <td className="px-4 py-3"><StatusBadge status={a.status} /></td>
@@ -665,10 +672,10 @@ export function AdminPortalPage() {
             )}
 
             {tab === "EMPLOYEES" && (
-              <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden rounded-xl p-0 cursor-default select-text">
+              <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden p-0 cursor-default select-text">
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[540px] text-left text-xs">
-                    <thead className="border-b border-[rgba(66,87,138,0.12)] bg-[#f9f9fb] text-[#60646c]">
+                    <thead className="border-b border-white/10 bg-white/[0.04] text-[#8b8d98]">
                       <tr>
                         <th className="px-4 py-3 font-medium">Name</th>
                         <th className="px-4 py-3 font-medium">Email</th>
@@ -676,12 +683,12 @@ export function AdminPortalPage() {
                         <th className="px-4 py-3 font-medium">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[rgba(66,87,138,0.1)]">
+                    <tbody className="divide-y divide-white/10 text-[#d1d5db]">
                       {data.employees.map((e) => (
-                        <tr key={e.id} className="hover:bg-[#f9f9fb]">
-                          <td className="px-4 py-3 font-medium text-[#15191e]">{e.fullName}</td>
-                          <td className="px-4 py-3 text-[#60646c]">{e.email}</td>
-                          <td className="px-4 py-3 font-mono">{e.role}</td>
+                        <tr key={e.id} className="hover:bg-white/[0.04]">
+                          <td className="px-4 py-3 font-medium text-[#fcfcfd]">{e.fullName}</td>
+                          <td className="px-4 py-3 text-[#8b8d98]">{e.email}</td>
+                          <td className="px-4 py-3 font-mono text-[#c7cad4]">{e.role}</td>
                           <td className="px-4 py-3">{e.isActive ? "Active" : "Disabled"}</td>
                         </tr>
                       ))}
@@ -692,10 +699,10 @@ export function AdminPortalPage() {
             )}
 
             {tab === "AUDIT" && (
-              <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden rounded-xl p-0 cursor-default select-text">
+              <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden p-0 cursor-default select-text">
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[680px] text-left text-xs">
-                    <thead className="border-b border-[rgba(66,87,138,0.12)] bg-[#f9f9fb] text-[#60646c]">
+                    <thead className="border-b border-white/10 bg-white/[0.04] text-[#8b8d98]">
                       <tr>
                         <th className="px-4 py-3 font-medium">Timestamp</th>
                         <th className="px-4 py-3 font-medium">Actor</th>
@@ -704,14 +711,14 @@ export function AdminPortalPage() {
                         <th className="px-4 py-3 font-medium">Summary</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[rgba(66,87,138,0.1)]">
+                    <tbody className="divide-y divide-white/10 text-[#d1d5db]">
                       {data.auditLogs.map((l) => (
-                        <tr key={l.id} className="hover:bg-[#f9f9fb]">
-                          <td className="whitespace-nowrap px-4 py-3 text-[#60646c]">{new Date(l.createdAt).toLocaleString("en-IN")}</td>
-                          <td className="px-4 py-3 text-[#15191e]">{l.actorName || "System"}</td>
-                          <td className="px-4 py-3 font-mono">{l.action}</td>
+                        <tr key={l.id} className="hover:bg-white/[0.04]">
+                          <td className="whitespace-nowrap px-4 py-3 text-[#8b8d98]">{new Date(l.createdAt).toLocaleString("en-IN")}</td>
+                          <td className="px-4 py-3 text-[#fcfcfd]">{l.actorName || "System"}</td>
+                          <td className="px-4 py-3 font-mono text-[#c7cad4]">{l.action}</td>
                           <td className="px-4 py-3">{l.outcome}</td>
-                          <td className="px-4 py-3 text-[#60646c]">{l.summary}</td>
+                          <td className="px-4 py-3 text-[#8b8d98]">{l.summary}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -787,16 +794,17 @@ export function HrDashboardPage() {
       <SiteHeader />
       <main className="mx-auto min-h-[calc(100dvh-66px)] w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         {loading ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-10 text-center text-sm text-[#60646c] cursor-default select-text">Loading HR recruitment portal...</ColorFillCard>
+          <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-10 text-center text-sm text-[#8b8d98] cursor-default select-text">Loading HR recruitment portal...</ColorFillCard>
         ) : !user ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="mx-auto max-w-md rounded-xl p-8 text-center cursor-default select-text">
-            <h1 className="text-xl font-semibold text-[#15191e]">HR recruitment portal</h1>
-            <p className="mt-2 text-sm text-[#60646c]">Sign in with an HR Administrator or Super Admin account.</p>
-            <OriginButton type="button" onClick={() => navigate("/login")} className={`mt-5 h-10 rounded-lg px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}>Sign in</OriginButton>
-          </ColorFillCard>
+          <AuthForm
+            title="HR recruitment portal"
+            description="Sign in with an HR Administrator or Super Admin account."
+            showRegisterLink={false}
+            onAuthSuccess={() => load()}
+          />
         ) : (
           <div className="space-y-6">
-            <ColorFillCard {...CARD_DARK_GLASS} className="rounded-xl p-6 text-white shadow-sm cursor-default select-text">
+            <ColorFillCard {...CARD_DARK_GLASS} className="rounded-[22px] p-6 text-white cursor-default select-text">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#ff6b18]">Isolated HR Vault</span>
@@ -810,14 +818,14 @@ export function HrDashboardPage() {
             {msg && <div className="rounded-lg border border-emerald-200 bg-trust-50 px-4 py-2 text-sm text-trust-800">{msg}</div>}
 
             {apps.length === 0 ? (
-              <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-8 text-center text-sm text-[#60646c] cursor-default select-text">
-                No candidate applications yet. Submit one on <Link to="/join-us" className="text-[#ff3d00] underline">Join us</Link>.
+              <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-8 text-center text-sm text-[#8b8d98] cursor-default select-text">
+                No candidate applications yet. Submit one on <Link to="/join-us" className="text-[#ff6b18] underline">Join us</Link>.
               </ColorFillCard>
             ) : (
-              <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden rounded-xl p-0 cursor-default select-text">
+              <ColorFillCard {...CARD_SURFACE_LIGHT} className="overflow-hidden p-0 cursor-default select-text">
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[720px] text-left text-xs">
-                    <thead className="border-b border-[rgba(66,87,138,0.12)] bg-[#f9f9fb] text-[#60646c]">
+                    <thead className="border-b border-white/10 bg-white/[0.04] text-[#8b8d98]">
                       <tr>
                         <th className="px-4 py-3 font-medium">Code</th>
                         <th className="px-4 py-3 font-medium">Candidate</th>
@@ -827,31 +835,31 @@ export function HrDashboardPage() {
                         <th className="px-4 py-3 font-medium">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[rgba(66,87,138,0.1)]">
+                    <tbody className="divide-y divide-white/10 text-[#d1d5db]">
                       {apps.map((a) => (
-                        <tr key={a.id} className="hover:bg-[#f9f9fb]">
-                          <td className="px-4 py-3 font-mono">{a.applicationCode}</td>
+                        <tr key={a.id} className="hover:bg-white/[0.04]">
+                          <td className="px-4 py-3 font-mono text-[#c7cad4]">{a.applicationCode}</td>
                           <td className="px-4 py-3">
-                            <div className="font-semibold text-[#15191e]">{a.fullName}</div>
-                            <div className="text-[#60646c]">{a.personalEmail}</div>
+                            <div className="font-semibold text-[#fcfcfd]">{a.fullName}</div>
+                            <div className="text-[#8b8d98]">{a.personalEmail}</div>
                           </td>
                           <td className="px-4 py-3">{a.positionTitle}</td>
                           <td className="px-4 py-3">{a.workExperienceYears}</td>
                           <td className="px-4 py-3">
                             {a.resumeStoredKey ? (
-                              <a href={`/api/v1/hr/resume?id=${a.id}`} className="font-medium text-[#ff3d00] underline">Download</a>
+                              <a href={`/api/v1/hr/resume?id=${a.id}`} className="font-medium text-[#ff6b18] underline">Download</a>
                             ) : (
-                              <span className="text-[#60646c]">None</span>
+                              <span className="text-[#8b8d98]">None</span>
                             )}
                           </td>
                           <td className="px-4 py-3">
                             <select
                               value={a.status}
                               onChange={(e) => updateStatus(a.id, e.target.value as RecruitmentStatus)}
-                              className="h-8 rounded-md border border-[rgba(66,87,138,0.18)] bg-white px-2 text-xs"
+                              className="h-8 rounded-lg border border-white/15 bg-white/[0.05] px-2 text-xs text-[#fcfcfd]"
                             >
                               {HR_STATUSES.map((s) => (
-                                <option key={s} value={s}>{s}</option>
+                                <option key={s} value={s} className="bg-[#101218] text-[#fcfcfd]">{s}</option>
                               ))}
                             </select>
                           </td>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { OriginButton } from "@/components/ui/origin-button";
 import { BrexSwitch } from "@/components/ui/brex-elements";
 import { ORIGIN_BTN_DARK_NAV } from "@/lib/button-presets";
@@ -15,9 +16,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-4">
-            <div className="text-lg font-semibold tracking-tight text-[#fcfcfd]">
-              {COMPANY_INFO.brandName}
-            </div>
+            <Link to="/" aria-label="Time Matter Digital Finance Pvt Ltd — Home" className="group inline-flex">
+              <BrandLogo variant="footer" />
+            </Link>
             <p className="max-w-sm text-sm leading-relaxed text-[#8b8d98]">
               Digital loan origination, calculators, and consent-verified advisor operations across India.
             </p>
@@ -86,23 +87,27 @@ export function SiteFooter() {
       {privacyOpen && (
         <aside
           aria-label="DPDP Privacy Preferences"
-          className="fixed bottom-5 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[540px] -translate-x-1/2 rounded-[13px] border border-[#bfc1c6] bg-[#e6e7ec] p-5 text-sm text-[#15191e] shadow-2xl"
+          className="fixed bottom-5 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[540px] -translate-x-1/2 overflow-hidden rounded-[22px] border border-white/12 bg-[linear-gradient(155deg,rgba(18,20,27,0.96)_0%,rgba(10,11,15,0.94)_100%)] p-6 text-sm text-[#fcfcfd] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl"
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,61,0,0.55),transparent)]"
+          />
           <div className="mb-3 flex items-center justify-between gap-2">
-            <strong className="text-base font-semibold">DPDP Consent &amp; Telemetry Preferences</strong>
+            <strong className="text-base font-semibold text-[#fcfcfd]">DPDP Consent &amp; Telemetry Preferences</strong>
             <OriginButton
               type="button"
               aria-label="Close privacy choices"
               onClick={() => setPrivacyOpen(false)}
-              className="h-7 w-7 rounded-md p-0 [--ic-card:#f2f2f4] [--ic-card-foreground:#15191e]"
+              className="h-8 w-8 rounded-lg p-0 [--ic-card:rgba(255,255,255,0.06)] [--ic-card-foreground:#fcfcfd] [--ic-border:rgba(255,255,255,0.14)] [--ic-foreground:#ff6b18] [--ic-background:#ffffff]"
             >
               <X className="h-4 w-4" />
             </OriginButton>
           </div>
-          <p className="text-xs leading-relaxed text-[#60646c]">
+          <p className="text-xs leading-relaxed text-[#8b8d98]">
             Time Matter Digital Finance processes personal and financial records solely with explicit, purpose-bound consent under the DPDP Act 2023 and RBI Digital Lending Directions 2025.
           </p>
-          <label className="mt-4 flex items-center gap-3 text-xs font-medium text-[#15191e]">
+          <label className="mt-4 flex items-center gap-3 text-xs font-medium text-[#fcfcfd]">
             <BrexSwitch
               checked={analyticsOptOut}
               onToggle={() => setAnalyticsOptOut((v) => !v)}

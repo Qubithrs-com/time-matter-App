@@ -2,8 +2,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, CreditCard, Lock, ShieldCheck, UserCheck, Users, FileCheck2 } from "lucide-react";
 import { OriginButton } from "@/components/ui/origin-button";
 import { ColorFillCard } from "@/components/ui/color-fill-card";
-import { BrexArrowLink } from "@/components/ui/brex-elements";
-import { CARD_DARK_TO_LIGHT, CARD_SURFACE_LIGHT } from "@/lib/card-presets";
+import { AppleCardCarousel } from "@/components/ui/carousel-08";
+import { CARD_DARK_TO_LIGHT } from "@/lib/card-presets";
 import { ORIGIN_BTN_DARK_GHOST } from "@/lib/button-presets";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -11,8 +11,7 @@ import { HeroShowcase } from "@/components/HeroShowcase";
 import { MotionReveal } from "@/components/MotionReveal";
 import { EmiEligibilityWidget } from "@/components/EmiEligibilityWidget";
 import { QuickEnquiryForm } from "@/components/QuickEnquiryForm";
-import { FINANCIAL_SERVICES, LOAN_PRODUCTS } from "@/lib/loan-products";
-import { formatInr } from "@/lib/financial-engine";
+import { FINANCIAL_SERVICES } from "@/lib/loan-products";
 
 const PROCESS = [
   { title: "Select loan product", body: "Review category eligibility, tenure limits, and required documents." },
@@ -35,15 +34,15 @@ export function HomePage() {
 
         {/* EDITORIAL LOAN CATALOG */}
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <MotionReveal className="lg:col-span-4">
+          <div className="space-y-10">
+            <MotionReveal className="mx-auto max-w-2xl text-center">
               <h2 className="text-2xl font-semibold tracking-tight text-[#fcfcfd] sm:text-3xl">
                 Seven loan categories, configurable by policy
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#c7cad4]">
+              <p className="mt-3 text-sm leading-relaxed text-[#c7cad4] sm:text-base">
                 Every loan type enforces its own eligibility rules, FOIR thresholds, LTV caps, and document checklist.
               </p>
-              <div className="mt-6">
+              <div className="mt-6 flex justify-center">
                 <OriginButton
                   type="button"
                   onClick={() => navigate("/services")}
@@ -55,41 +54,8 @@ export function HomePage() {
               </div>
             </MotionReveal>
 
-            <MotionReveal staggerSelector=".tm-ledger-row" className="lg:col-span-8">
-              <ColorFillCard
-                {...CARD_SURFACE_LIGHT}
-                className="cursor-default select-text rounded-xl p-0 backdrop-blur-md"
-              >
-                <div className="divide-y divide-[rgba(66,87,138,0.12)]">
-                  {LOAN_PRODUCTS.map((p) => (
-                    <div
-                      key={p.id}
-                      className="tm-ledger-row group flex flex-col gap-3 p-5 transition-colors hover:bg-[#f3f3f7] sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-3">
-                          <h3 className="text-base font-semibold text-[#15191e] transition-colors group-hover:text-[#ff3d00]">
-                            {p.name}
-                          </h3>
-                          <span className="rounded-md bg-[#f3f3f7] px-2 py-0.5 font-mono text-xs text-[#60646c] tabular-nums">
-                            {formatInr(p.minAmountInr)} – {formatInr(p.maxAmountInr)}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-sm text-[#60646c]">{p.tagline}</p>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-4 text-sm font-medium">
-                        <Link to={`/loans/${p.slug}`} className="text-[#60646c] transition-colors hover:text-[#15191e]">
-                          Checklist
-                        </Link>
-                        <BrexArrowLink to={`/apply?category=${p.category}`} className="font-semibold">
-                          Apply
-                        </BrexArrowLink>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </ColorFillCard>
+            <MotionReveal className="mt-2">
+              <AppleCardCarousel showHeader={false} />
             </MotionReveal>
           </div>
         </section>
@@ -126,7 +92,7 @@ export function HomePage() {
               <ColorFillCard
                 {...CARD_DARK_TO_LIGHT}
                 origin="bottom-left"
-                className="tm-portal-card rounded-xl p-0 md:col-span-6"
+                className="tm-portal-card rounded-[22px] p-0 md:col-span-6"
               >
                 <Link to="/portal" className="group flex h-full flex-col justify-between p-6">
                   <div>
@@ -146,7 +112,7 @@ export function HomePage() {
               <ColorFillCard
                 {...CARD_DARK_TO_LIGHT}
                 origin="bottom-right"
-                className="tm-portal-card rounded-xl p-0 md:col-span-6"
+                className="tm-portal-card rounded-[22px] p-0 md:col-span-6"
               >
                 <Link to="/employee" className="group flex h-full flex-col justify-between p-6">
                   <div>
@@ -166,7 +132,7 @@ export function HomePage() {
               <ColorFillCard
                 {...CARD_DARK_TO_LIGHT}
                 origin="top-left"
-                className="tm-portal-card rounded-xl p-0 md:col-span-6"
+                className="tm-portal-card rounded-[22px] p-0 md:col-span-6"
               >
                 <Link to="/admin" className="group flex h-full flex-col justify-between p-6">
                   <div>
@@ -186,7 +152,7 @@ export function HomePage() {
               <ColorFillCard
                 {...CARD_DARK_TO_LIGHT}
                 origin="top-right"
-                className="tm-portal-card rounded-xl p-0 md:col-span-6"
+                className="tm-portal-card rounded-[22px] p-0 md:col-span-6"
               >
                 <Link to="/hr" className="group flex h-full flex-col justify-between p-6">
                   <div>
@@ -223,7 +189,7 @@ export function HomePage() {
                   key={svc.id}
                   {...CARD_DARK_TO_LIGHT}
                   origin="mouse"
-                  className="tm-service-card rounded-xl p-0"
+                  className="tm-service-card rounded-[22px] p-0"
                 >
                   <Link
                     to={`/services/${svc.slug}`}

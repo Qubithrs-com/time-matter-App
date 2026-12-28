@@ -23,17 +23,14 @@ export function AboutPage() {
         <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs">
           <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#ff3d00]/12 blur-3xl" />
           <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <span className="inline-flex rounded-full border border-[#ff3d00]/35 bg-white/5 px-3 py-1 font-mono text-[11px] text-[#ff6b18]">
-              COMPANY PROFILE
-            </span>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">About {COMPANY_INFO.brandName}</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">About {COMPANY_INFO.brandName}</h1>
             <p className="mt-3 text-sm leading-relaxed text-[#b9bbc6] sm:text-base">
               Based in Vikhroli West, Mumbai, Time Matter Digital Finance supports individuals, SMEs, and corporates with structured digital loan applications, transparent repayment calculators, and advisor-assisted processing routed to regulated lenders.
             </p>
           </div>
         </section>
         <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-          <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="rounded-xl p-6 text-sm">
+          <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="rounded-[22px] p-6 text-sm">
             <div className="space-y-3">
               <div><span className="font-semibold">Office:</span> <span className="opacity-75">{COMPANY_INFO.officeAddress}</span></div>
               <div><span className="font-semibold">Hours:</span> <span className="opacity-75">{COMPANY_INFO.hours}</span></div>
@@ -56,16 +53,13 @@ export function ContactPage() {
         <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs">
           <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#ff3d00]/12 blur-3xl" />
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <span className="inline-flex rounded-full border border-[#ff3d00]/35 bg-white/5 px-3 py-1 font-mono text-[11px] text-[#ff6b18]">
-              MUMBAI DESK
-            </span>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">Contact and support</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">Contact and support</h1>
             <p className="mt-2 text-sm text-[#b9bbc6]">Reach our Mumbai desk for loan queries, corporate funding, or portal support.</p>
           </div>
         </section>
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="rounded-xl p-6 text-sm lg:col-span-4">
+            <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="rounded-[22px] p-6 text-sm lg:col-span-4">
               <div className="space-y-4">
                 <div><div className="font-semibold">Phone</div><a href={COMPANY_INFO.phoneHref} className="font-mono opacity-75 hover:text-[#ff3d00]">{COMPANY_INFO.phone}</a></div>
                 <div><div className="font-semibold">Email</div><a href={`mailto:${COMPANY_INFO.email}`} className="break-all opacity-75 hover:text-[#ff3d00]">{COMPANY_INFO.email}</a></div>
@@ -100,14 +94,11 @@ export function HowItWorksPage() {
         <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs">
           <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#ff3d00]/12 blur-3xl" />
           <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <span className="inline-flex rounded-full border border-[#ff3d00]/35 bg-white/5 px-3 py-1 font-mono text-[11px] text-[#ff6b18]">
-              PROCESS ARCHITECTURE
-            </span>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">How it works</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">How it works</h1>
           </div>
         </section>
         <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-          <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="rounded-xl p-0">
+          <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="rounded-[22px] p-0">
             <div className="divide-y divide-current/10">
               {steps.map(([title, desc], i) => (
                 <div key={title} className="flex gap-4 p-5">
@@ -148,7 +139,7 @@ export function FaqsPage() {
       <SiteHeader />
       <main className="mx-auto min-h-[calc(100dvh-66px)] w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd]">Frequently asked questions</h1>
-        <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="mt-8 rounded-xl p-0">
+        <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="mt-8 rounded-[22px] p-0">
           <div className="divide-y divide-current/10">
             {faqs.map(([q, a]) => (
               <div key={q} className="p-6">
@@ -200,25 +191,25 @@ export function GrievancePage() {
       <main className="mx-auto min-h-[calc(100dvh-66px)] w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd]">Grievance redressal</h1>
         <p className="mt-2 text-sm text-[#c7cad4]">Log complaints regarding processing, consent, privacy, or staff conduct.</p>
-        <ColorFillCard {...CARD_SURFACE_LIGHT} className="mt-6 rounded-xl p-6 cursor-default select-text">
+        <ColorFillCard {...CARD_SURFACE_LIGHT} className="mt-6 p-6 sm:p-7 cursor-default select-text">
           {ticket ? (
-            <div className="rounded-xl border border-emerald-200 bg-trust-50 p-4 text-sm text-trust-800">
-              Grievance logged. Tracking ticket: <strong>{ticket}</strong>
+            <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 p-4 text-sm text-emerald-200">
+              Grievance logged. Tracking ticket: <strong className="text-white">{ticket}</strong>
             </div>
           ) : (
             <form onSubmit={onSubmit} className="space-y-4">
-              {error && <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</div>}
+              {error && <div className="rounded-xl border border-rose-500/35 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">{error}</div>}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <input required placeholder="Full name" value={contactName} onChange={(e) => setContactName(e.target.value)} className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-                <input required placeholder="10-digit mobile" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+                <input required placeholder="Full name" value={contactName} onChange={(e) => setContactName(e.target.value)} className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+                <input required placeholder="10-digit mobile" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
               </div>
-              <input required type="email" placeholder="Email address" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-              <input required placeholder="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-              <textarea required rows={5} placeholder="Describe the issue clearly" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] p-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+              <input required type="email" placeholder="Email address" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+              <input required placeholder="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+              <textarea required rows={5} placeholder="Describe the issue clearly" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-xl border border-white/15 bg-white/[0.04] p-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
               <OriginButton
                 loading={busy}
                 type="submit"
-                className={`h-11 rounded-[10px] px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
+                className={`h-11 rounded-xl px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
               >
                 {busy ? "Submitting..." : "Submit grievance"}
               </OriginButton>
@@ -237,7 +228,7 @@ export function PrivacyPage() {
       <SiteHeader />
       <main className="mx-auto min-h-[calc(100dvh-66px)] w-full max-w-4xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd]">Privacy policy</h1>
-        <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="mt-6 rounded-xl p-6 text-sm leading-relaxed">
+        <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="mt-6 rounded-[22px] p-6 text-sm leading-relaxed">
           <div className="space-y-5 opacity-80">
             <p>Designed around DPDP Act 2023, DPDP Rules 2025, and RBI Digital Lending Directions 2025 readiness.</p>
             <p>We collect only purpose-specific data with explicit consent. Raw Aadhaar numbers and biometrics are not stored as standard application database fields.</p>
@@ -256,7 +247,7 @@ export function TermsPage() {
       <SiteHeader />
       <main className="mx-auto min-h-[calc(100dvh-66px)] w-full max-w-4xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd]">Terms and disclaimers</h1>
-        <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="mt-6 rounded-xl p-6 text-sm leading-relaxed">
+        <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="mt-6 rounded-[22px] p-6 text-sm leading-relaxed">
           <div className="space-y-5 opacity-80">
             <p>EMI and eligibility calculations are indicative estimates only and do not constitute loan approval, pricing, or sanction.</p>
             <p>Final lending decisions, APR disclosures, and sanction letters come strictly from regulated bank, NBFC, or HFC partners.</p>
@@ -338,38 +329,38 @@ export function JoinUsPage() {
             ))}
           </div>
 
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-6 shadow-sm lg:col-span-7 cursor-default select-text">
-            <h2 className="text-base font-semibold text-[#15191e]">Recruitment application form</h2>
-            <p className="mt-1 text-xs text-[#60646c]">Privacy notice: Do not upload Aadhaar copies here.</p>
+          <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-6 sm:p-7 lg:col-span-7 cursor-default select-text">
+            <h2 className="text-base font-semibold text-[#fcfcfd]">Recruitment application form</h2>
+            <p className="mt-1 text-xs text-[#8b8d98]">Privacy notice: Do not upload Aadhaar copies here.</p>
 
             {appCode ? (
-              <div className="mt-6 rounded-xl border border-emerald-200 bg-trust-50 p-4 text-sm text-trust-800">
-                Application submitted to HR. Tracking code: <strong>{appCode}</strong>
+              <div className="mt-6 rounded-xl border border-emerald-500/35 bg-emerald-500/12 p-4 text-sm text-emerald-200">
+                Application submitted to HR. Tracking code: <strong className="text-white">{appCode}</strong>
               </div>
             ) : (
               <form onSubmit={onSubmit} className="mt-5 space-y-3.5 text-sm">
-                {error && <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-800">{error}</div>}
+                {error && <div className="rounded-xl border border-rose-500/35 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">{error}</div>}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <input required name="fullName" placeholder="Full name" className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 transition-colors focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-                  <input required name="personalEmail" type="email" placeholder="Personal email" className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 transition-colors focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+                  <input required name="fullName" placeholder="Full name" className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+                  <input required name="personalEmail" type="email" placeholder="Personal email" className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <input required name="mobileNumber" placeholder="10-digit mobile number" className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 transition-colors focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-                  <input name="alternateMobile" placeholder="Alternate mobile (optional)" className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 transition-colors focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+                  <input required name="mobileNumber" placeholder="10-digit mobile number" className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+                  <input name="alternateMobile" placeholder="Alternate mobile (optional)" className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
                 </div>
-                <input required name="residentialAddress" placeholder="Residential address" className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 transition-colors focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+                <input required name="residentialAddress" placeholder="Residential address" className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <input required name="highestQualification" placeholder="Highest qualification" className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 transition-colors focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-                  <input required name="workExperienceYears" placeholder="Work experience (e.g. 2 years)" className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 transition-colors focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+                  <input required name="highestQualification" placeholder="Highest qualification" className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+                  <input required name="workExperienceYears" placeholder="Work experience (e.g. 2 years)" className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
                 </div>
-                <div className="rounded-lg border border-dashed border-[rgba(66,87,138,0.25)] bg-[#f8f8f8] p-3">
-                  <label className="block text-xs font-medium text-[#60646c]">Upload resume (PDF or Word, max 5 MB)</label>
-                  <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setResume(e.target.files?.[0] || null)} className="mt-1.5 block w-full text-xs text-[#60646c]" />
+                <div className="rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-3.5">
+                  <label className="block text-xs font-medium text-[#d1d5db]">Upload resume (PDF or Word, max 5 MB)</label>
+                  <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setResume(e.target.files?.[0] || null)} className="mt-1.5 block w-full text-xs text-[#8b8d98] file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#fcfcfd]" />
                 </div>
                 <OriginButton
                   loading={busy}
                   type="submit"
-                  className={`h-11 w-full rounded-[10px] px-6 text-sm font-semibold sm:w-auto ${ORIGIN_BTN_SIGNAL}`}
+                  className={`h-11 w-full rounded-xl px-6 text-sm font-semibold sm:w-auto ${ORIGIN_BTN_SIGNAL}`}
                 >
                   {busy ? "Submitting..." : "Submit recruitment application"}
                 </OriginButton>

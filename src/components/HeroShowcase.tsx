@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2, FileCheck2, Lock, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileCheck2, Lock, X } from "lucide-react";
 import { animate, createTimeline, stagger } from "animejs";
 import { OriginButton } from "@/components/ui/origin-button";
 import { ColorFillCard } from "@/components/ui/color-fill-card";
@@ -91,11 +91,6 @@ export function HeroShowcase() {
     <section ref={rootRef} className="relative flex min-h-[calc(100dvh-66px)] items-center overflow-hidden border-b border-white/10 bg-transparent text-[#fcfcfd]">
       <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-24">
         <div className="min-w-0 space-y-6 lg:col-span-6">
-          <div className="tm-hero-stagger inline-flex items-center gap-2 rounded-full border border-[#ff3d00]/40 bg-[#ff3d00]/15 px-3.5 py-1.5 text-xs font-medium text-[#ff8b66] backdrop-blur-sm">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Private-grade digital lending platform
-          </div>
-
           <h1 className="tm-hero-stagger break-words text-4xl font-semibold leading-[1.04] tracking-[-0.03em] text-[#fcfcfd] sm:text-5xl lg:text-[58px]">
             Structured lending, built for transparent origination
           </h1>
@@ -164,7 +159,7 @@ export function HeroShowcase() {
           <ColorFillCard
             {...CARD_DARK_GLASS}
             origin="mouse"
-            className="tm-hero-card rounded-2xl p-5 shadow-2xl sm:p-7 cursor-default select-text backdrop-blur-xl"
+            className="tm-hero-card rounded-[22px] p-5 shadow-2xl sm:p-7 cursor-default select-text backdrop-blur-2xl"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
               <div className="flex gap-1.5">
@@ -260,18 +255,17 @@ export function HeroShowcase() {
             role="dialog"
             aria-modal="true"
             aria-label="Time Matter origination walkthrough"
-            className="w-full max-w-2xl rounded-2xl p-6 shadow-2xl sm:p-8 cursor-default select-text"
+            className="w-full max-w-2xl rounded-[22px] p-6 shadow-2xl sm:p-8 cursor-default select-text"
           >
-            <div className="flex items-center justify-between border-b border-[rgba(66,87,138,0.12)] pb-4">
+            <div className="flex items-center justify-between border-b border-white/12 pb-4">
               <div>
-                <span className="font-mono text-[11px] font-medium text-[#ff3d00]">PLATFORM OVERVIEW</span>
-                <h2 className="mt-1 text-xl font-semibold text-[#15191e]">How Time Matter processes applications</h2>
+                <h2 className="text-xl font-semibold text-[#fcfcfd]">How Time Matter processes applications</h2>
               </div>
               <OriginButton
                 type="button"
                 aria-label="Close walkthrough"
                 onClick={() => setWalkthroughOpen(false)}
-                className="h-9 w-9 rounded-lg p-0"
+                className="h-9 w-9 rounded-lg p-0 [--ic-card:rgba(255,255,255,0.06)] [--ic-card-foreground:#fcfcfd] [--ic-border:rgba(255,255,255,0.14)] [--ic-foreground:#ff6b18] [--ic-background:#ffffff]"
               >
                 <X className="h-4 w-4" />
               </OriginButton>

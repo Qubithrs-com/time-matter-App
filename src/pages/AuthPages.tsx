@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { OriginButton } from "@/components/ui/origin-button";
 import { ColorFillCard } from "@/components/ui/color-fill-card";
+import { AuthForm } from "@/components/ui/sign-in";
 import { CARD_DARK_GLASS, CARD_SURFACE_LIGHT } from "@/lib/card-presets";
 import {
   ORIGIN_BTN_BLOCK_CARD,
@@ -36,15 +37,14 @@ export function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function authenticate(targetEmail: string, targetPassword: string) {
     setBusy(true);
     setError("");
     try {
       const res = await fetch("/api/v1/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: targetEmail, password: targetPassword }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Login failed.");
@@ -67,46 +67,32 @@ export function LoginPage() {
         <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-10 text-white backdrop-blur-xs">
           <div className="pointer-events-none absolute -top-20 right-0 h-64 w-64 rounded-full bg-[#ff3d00]/12 blur-3xl" />
           <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <span className="inline-flex rounded-full border border-[#ff3d00]/35 bg-white/5 px-3 py-1 font-mono text-[11px] text-[#ff6b18]">
-              IDENTITY &amp; ACCESS
-            </span>
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#fcfcfd] sm:text-3xl">Sign in to Time Matter</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-[#fcfcfd] sm:text-3xl">Sign in to Time Matter</h1>
             <p className="mt-1 text-sm text-[#8b8d98]">Access your Customer, Employee CRM, HR, or Administrator account.</p>
           </div>
         </section>
 
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-start">
-          <ColorFillCard
-            {...CARD_SURFACE_LIGHT}
-            className="rounded-xl p-6 shadow-sm sm:p-8 lg:col-span-6 cursor-default select-text"
-          >
-            <h2 className="text-lg font-semibold tracking-tight text-[#15191e]">Account credentials</h2>
-            <form onSubmit={onSubmit} className="mt-5 space-y-4">
-              {error && <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</div>}
-              <div>
-                <label className="mb-1 block text-xs font-medium text-[#60646c]">Email address</label>
-                <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm text-[#15191e] transition-colors focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-[#60646c]">Password</label>
-                <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm text-[#15191e] transition-colors focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-              </div>
-              <OriginButton
-                loading={busy}
-                type="submit"
-                className={`h-11 w-full rounded-[10px] px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
-              >
-                {busy ? "Signing in..." : "Sign in"}
-              </OriginButton>
-            </form>
-            <p className="mt-5 text-center text-sm text-[#60646c]">
-              New customer? <Link to="/register" className="font-semibold text-[#ff3d00] underline">Create an account</Link>
-            </p>
-          </ColorFillCard>
+          <div className="lg:col-span-6">
+            <AuthForm
+              title="Sign in with email"
+              description="Access your Customer, Employee CRM, HR, or Administrator account."
+              email={email}
+              onEmailChange={setEmail}
+              password={password}
+              onPasswordChange={setPassword}
+              error={error}
+              loading={busy}
+              onEmailSubmit={({ email: submittedEmail, password: submittedPassword }) =>
+                authenticate(submittedEmail, submittedPassword)
+              }
+              className="max-w-none"
+            />
+          </div>
 
           <ColorFillCard
             {...CARD_DARK_GLASS}
-            className="rounded-xl p-6 shadow-sm lg:col-span-6 cursor-default select-text"
+            className="rounded-[22px] p-6 sm:p-7 cursor-default select-text lg:col-span-6"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-[#ff6b18]">Sandbox accounts (non-production)</h2>
@@ -178,25 +164,25 @@ export function RegisterPage() {
     <div className="flex min-h-screen flex-col bg-transparent text-[#fcfcfd]">
       <SiteHeader />
       <main className="mx-auto min-h-[calc(100dvh-66px)] w-full max-w-lg flex-1 px-4 py-10 sm:py-14">
-        <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-6 sm:p-8 cursor-default select-text">
-          <h1 className="text-2xl font-semibold tracking-tight text-[#15191e]">Create customer account</h1>
-          <p className="mt-1 text-sm text-[#60646c]">Apply online, upload documents securely, and track status.</p>
+        <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-6 sm:p-8 cursor-default select-text">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#fcfcfd]">Create customer account</h1>
+          <p className="mt-1 text-sm text-[#8b8d98]">Apply online, upload documents securely, and track status.</p>
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
-            {error && <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</div>}
-            <input required placeholder="Full legal name" value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+            {error && <div className="rounded-xl border border-rose-500/35 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">{error}</div>}
+            <input required placeholder="Full legal name" value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <input required placeholder="10-digit mobile" value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-              <input required type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+              <input required placeholder="10-digit mobile" value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+              <input required type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
             </div>
-            <input required minLength={8} type="password" placeholder="Password (min 8 chars)" value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-            <label className="flex items-start gap-2.5 rounded-lg border border-[rgba(66,87,138,0.15)] bg-[#f3f3f7] p-3 text-xs text-[#60646c]">
+            <input required minLength={8} type="password" placeholder="Password (min 8 chars)" value={password} onChange={(e) => setPassword(e.target.value)} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+            <label className="flex items-start gap-2.5 rounded-xl border border-white/12 bg-white/[0.04] p-3 text-xs text-[#8b8d98]">
               <input type="checkbox" checked={privacyConsent} onChange={(e) => setPrivacyConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#ff3d00]" />
-              <span>I consent to processing under the <Link to="/privacy" className="underline">Privacy Policy</Link> and <Link to="/terms" className="underline">Terms</Link>.</span>
+              <span>I consent to processing under the <Link to="/privacy" className="text-[#fcfcfd] underline hover:text-[#ff6b18]">Privacy Policy</Link> and <Link to="/terms" className="text-[#fcfcfd] underline hover:text-[#ff6b18]">Terms</Link>.</span>
             </label>
             <OriginButton
               loading={busy}
               type="submit"
-              className={`h-11 w-full rounded-[10px] px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
+              className={`h-11 w-full rounded-xl px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
             >
               {busy ? "Creating account..." : "Register"}
             </OriginButton>
@@ -304,44 +290,30 @@ export function ApplyPage() {
         </div>
 
         {!checked ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-8 text-center text-sm text-[#60646c] cursor-default select-text">Checking session...</ColorFillCard>
+          <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-8 text-center text-sm text-[#8b8d98] cursor-default select-text">Checking session...</ColorFillCard>
         ) : !user ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-8 text-center cursor-default select-text">
-            <p className="text-sm text-[#60646c]">
-              Sign in or register{prefillEmail ? ` (${prefillEmail})` : ""} to submit a consent-tracked loan application.
-            </p>
-            <div className="mt-5 flex justify-center gap-3">
-              <OriginButton
-                type="button"
-                onClick={() => navigate(prefillEmail ? `/login?email=${encodeURIComponent(prefillEmail)}` : "/login")}
-                className={`h-10 rounded-lg px-5 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
-              >
-                Sign in
-              </OriginButton>
-              <OriginButton
-                type="button"
-                onClick={() => navigate(prefillEmail ? `/register?email=${encodeURIComponent(prefillEmail)}` : "/register")}
-                className={`h-10 rounded-lg px-5 text-sm font-medium ${ORIGIN_BTN_SELECT_IDLE}`}
-              >
-                Register
-              </OriginButton>
-            </div>
-          </ColorFillCard>
+          <AuthForm
+            title="Sign in to apply"
+            description="Authenticate with your Time Matter account to submit a consent-tracked loan application."
+            defaultEmail={prefillEmail}
+            registerHref={prefillEmail ? `/register?email=${encodeURIComponent(prefillEmail)}` : "/register"}
+            onAuthSuccess={(loggedInUser) => setUser(loggedInUser)}
+          />
         ) : refNo ? (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} borderColor="#a7f3d0" fillBorderColor="#10b981" className="rounded-xl p-8 text-center shadow-sm cursor-default select-text">
-            <h2 className="text-xl font-semibold text-[#15191e]">Application recorded</h2>
-            <p className="mt-2 text-sm text-[#60646c]">Reference number: <strong className="font-mono text-[#15191e]">{refNo}</strong></p>
+          <ColorFillCard {...CARD_SURFACE_LIGHT} borderColor="rgba(16,185,129,0.38)" fillBorderColor="#10b981" className="p-8 text-center cursor-default select-text">
+            <h2 className="text-xl font-semibold text-[#fcfcfd]">Application recorded</h2>
+            <p className="mt-2 text-sm text-[#8b8d98]">Reference number: <strong className="font-mono text-[#fcfcfd]">{refNo}</strong></p>
             <OriginButton
               type="button"
               onClick={() => navigate("/portal")}
-              className={`mt-6 h-10 rounded-lg px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
+              className={`mt-6 h-10 rounded-xl px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
             >
               Open customer portal
             </OriginButton>
           </ColorFillCard>
         ) : (
-          <ColorFillCard {...CARD_SURFACE_LIGHT} className="rounded-xl p-5 sm:p-7 cursor-default select-text">
-            {error && <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</div>}
+          <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-5 sm:p-7 cursor-default select-text">
+            {error && <div className="mb-4 rounded-xl border border-rose-500/35 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">{error}</div>}
 
             {step === 1 && (
               <div className="space-y-4">
@@ -364,12 +336,12 @@ export function ApplyPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs text-[#60646c]">Requested amount (₹)</label>
-                    <input type="number" min={10000} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+                    <label className="mb-1.5 block text-xs font-medium text-[#d1d5db]">Requested amount (₹)</label>
+                    <input type="number" min={10000} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] tabular-nums transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#60646c]">Tenure (months)</label>
-                    <input type="number" min={6} max={product.maxTenureMonths} value={tenure} onChange={(e) => setTenure(Number(e.target.value))} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+                    <label className="mb-1.5 block text-xs font-medium text-[#d1d5db]">Tenure (months)</label>
+                    <input type="number" min={6} max={product.maxTenureMonths} value={tenure} onChange={(e) => setTenure(Number(e.target.value))} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] tabular-nums transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
                   </div>
                 </div>
               </div>
@@ -377,50 +349,50 @@ export function ApplyPage() {
 
             {step === 2 && (
               <div className="space-y-4">
-                <select value={employmentType} onChange={(e) => setEmploymentType(e.target.value as "SALARIED" | "SELF_EMPLOYED_PROFESSIONAL" | "SELF_EMPLOYED_BUSINESS")} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]">
-                  <option value="SALARIED">Salaried</option>
-                  <option value="SELF_EMPLOYED_PROFESSIONAL">Self-employed professional</option>
-                  <option value="SELF_EMPLOYED_BUSINESS">Self-employed business</option>
+                <select value={employmentType} onChange={(e) => setEmploymentType(e.target.value as "SALARIED" | "SELF_EMPLOYED_PROFESSIONAL" | "SELF_EMPLOYED_BUSINESS")} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm text-[#fcfcfd] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]">
+                  <option value="SALARIED" className="bg-[#101218] text-[#fcfcfd]">Salaried</option>
+                  <option value="SELF_EMPLOYED_PROFESSIONAL" className="bg-[#101218] text-[#fcfcfd]">Self-employed professional</option>
+                  <option value="SELF_EMPLOYED_BUSINESS" className="bg-[#101218] text-[#fcfcfd]">Self-employed business</option>
                 </select>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <input type="number" placeholder="Net monthly income (₹)" value={income} onChange={(e) => setIncome(Number(e.target.value))} className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-                  <input type="number" placeholder="Existing EMIs (₹)" value={existingEmi} onChange={(e) => setExistingEmi(Number(e.target.value))} className="h-11 rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+                  <input type="number" placeholder="Net monthly income (₹)" value={income} onChange={(e) => setIncome(Number(e.target.value))} className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] tabular-nums transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+                  <input type="number" placeholder="Existing EMIs (₹)" value={existingEmi} onChange={(e) => setExistingEmi(Number(e.target.value))} className="h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] tabular-nums transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
                 </div>
-                <div className="rounded-xl bg-[#f3f3f7] p-4 text-xs text-[#60646c] tabular-nums">
-                  Indicative eligibility ({est.policyVersion}): <strong className="text-[#15191e]">{formatInr(est.estimatedEligibleAmount)}</strong> — Estimated EMI: <strong className="text-[#ff3d00]">{formatInr(est.estimatedEmiAtEligible)}</strong>
+                <div className="rounded-xl border border-white/12 bg-white/[0.04] p-4 text-xs text-[#8b8d98] tabular-nums">
+                  Indicative eligibility ({est.policyVersion}): <strong className="text-[#fcfcfd]">{formatInr(est.estimatedEligibleAmount)}</strong> — Estimated EMI: <strong className="text-[#ff6b18]">{formatInr(est.estimatedEmiAtEligible)}</strong>
                 </div>
               </div>
             )}
 
             {step === 3 && (
               <div className="space-y-3">
-                <input placeholder="Employer or business name" value={details.entityName || ""} onChange={(e) => setDetails({ ...details, entityName: e.target.value })} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-                <input placeholder="City / property or vehicle location (if applicable)" value={details.location || ""} onChange={(e) => setDetails({ ...details, location: e.target.value })} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
-                <input placeholder="Additional notes (optional)" value={details.notes || ""} onChange={(e) => setDetails({ ...details, notes: e.target.value })} className="h-11 w-full rounded-lg border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]" />
+                <input placeholder="Employer or business name" value={details.entityName || ""} onChange={(e) => setDetails({ ...details, entityName: e.target.value })} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+                <input placeholder="City / property or vehicle location (if applicable)" value={details.location || ""} onChange={(e) => setDetails({ ...details, location: e.target.value })} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
+                <input placeholder="Additional notes (optional)" value={details.notes || ""} onChange={(e) => setDetails({ ...details, notes: e.target.value })} className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]" />
               </div>
             )}
 
             {step === 4 && (
               <div className="space-y-4">
-                <div className="space-y-1.5 rounded-xl bg-[#f3f3f7] p-4 text-sm tabular-nums">
-                  <div className="flex justify-between"><span className="text-[#60646c]">Product</span><span className="font-medium text-[#15191e]">{product.name}</span></div>
-                  <div className="flex justify-between"><span className="text-[#60646c]">Requested amount</span><span className="font-medium text-[#15191e]">{formatInr(amount)}</span></div>
-                  <div className="flex justify-between"><span className="text-[#60646c]">Tenure</span><span className="font-medium text-[#15191e]">{tenure} months</span></div>
-                  <div className="flex justify-between"><span className="text-[#60646c]">Indicative estimate</span><span className="font-medium text-[#ff3d00]">{formatInr(est.estimatedEligibleAmount)}</span></div>
+                <div className="space-y-1.5 rounded-xl border border-white/12 bg-white/[0.04] p-4 text-sm tabular-nums">
+                  <div className="flex justify-between"><span className="text-[#8b8d98]">Product</span><span className="font-medium text-[#fcfcfd]">{product.name}</span></div>
+                  <div className="flex justify-between"><span className="text-[#8b8d98]">Requested amount</span><span className="font-medium text-[#fcfcfd]">{formatInr(amount)}</span></div>
+                  <div className="flex justify-between"><span className="text-[#8b8d98]">Tenure</span><span className="font-medium text-[#fcfcfd]">{tenure} months</span></div>
+                  <div className="flex justify-between"><span className="text-[#8b8d98]">Indicative estimate</span><span className="font-medium text-[#ff6b18]">{formatInr(est.estimatedEligibleAmount)}</span></div>
                 </div>
-                <label className="flex items-start gap-2.5 rounded-lg border border-[rgba(66,87,138,0.18)] p-3 text-xs text-[#60646c]">
+                <label className="flex items-start gap-2.5 rounded-xl border border-white/12 bg-white/[0.03] p-3 text-xs text-[#8b8d98]">
                   <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#ff3d00]" />
                   <span>I consent to Time Matter processing this application and sharing details only with authorized regulated lenders. I understand estimates are not approvals.</span>
                 </label>
               </div>
             )}
 
-            <div className="mt-7 flex flex-col-reverse gap-2.5 border-t border-[rgba(66,87,138,0.14)] pt-5 sm:flex-row sm:justify-between">
+            <div className="mt-7 flex flex-col-reverse gap-2.5 border-t border-white/12 pt-5 sm:flex-row sm:justify-between">
               <OriginButton
                 type="button"
                 onClick={() => setStep((s) => Math.max(1, s - 1))}
                 disabled={step === 1}
-                className="h-10 rounded-lg px-4 text-sm font-medium"
+                className={`h-10 rounded-xl px-4 text-sm font-medium ${ORIGIN_BTN_DARK_GHOST}`}
               >
                 Back
               </OriginButton>
@@ -431,7 +403,7 @@ export function ApplyPage() {
                       type="button"
                       disabled={busy}
                       onClick={() => submit(true)}
-                      className="h-10 rounded-lg px-4 text-sm font-medium"
+                      className={`h-10 rounded-xl px-4 text-sm font-medium ${ORIGIN_BTN_DARK_GHOST}`}
                     >
                       Save draft
                     </OriginButton>

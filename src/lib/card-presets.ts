@@ -1,60 +1,49 @@
 import type { ColorFillCardProps } from "@/components/ui/color-fill-card";
 
+const SIGN_IN_SURFACE_BASE =
+  "linear-gradient(155deg, rgba(18, 20, 27, 0.92) 0%, rgba(10, 11, 15, 0.88) 100%)";
+
+const SIGN_IN_HOVER_FLOOD =
+  "radial-gradient(120% 90% at 50% 100%, rgba(255, 61, 0, 0.14) 0%, rgba(18, 20, 27, 0.96) 75%)";
+
+const SIGN_IN_CARD_SHARED: Partial<ColorFillCardProps> = {
+  baseColor: SIGN_IN_SURFACE_BASE,
+  fillColor: SIGN_IN_HOVER_FLOOD,
+  textColor: "#fcfcfd",
+  fillTextColor: "#fcfcfd",
+  secondaryTextColor: "#8b8d98",
+  fillSecondaryTextColor: "#d1d5db",
+  borderColor: "rgba(255, 255, 255, 0.12)",
+  fillBorderColor: "rgba(255, 61, 0, 0.45)",
+  glow: true,
+  glowColor: "rgba(255, 61, 0, 0.22)",
+  origin: "bottom-left",
+  duration: 850,
+};
+
 /**
- * Dark-to-light signature ColorFillCard preset for interactive showcase, portal, referral, feature, and KPI cards.
+ * Interactive card preset matched to the Raycast/Family Sign In card shell.
  */
 export const CARD_DARK_TO_LIGHT: Partial<ColorFillCardProps> = {
-  baseColor: "rgba(8, 8, 10, 0.88)",
-  fillColor: "#ffffff",
-  textColor: "#fcfcfd",
-  fillTextColor: "#15191e",
-  secondaryTextColor: "#a1a1aa",
-  fillSecondaryTextColor: "#52525b",
-  borderColor: "rgba(255, 255, 255, 0.14)",
-  fillBorderColor: "rgba(255, 60, 0, 0.55)",
-  glow: true,
-  glowColor: "rgba(255, 60, 0, 0.24)",
-  origin: "bottom-left",
-  duration: 1100,
-  lift: -4,
+  ...SIGN_IN_CARD_SHARED,
+  lift: -3,
+  className: "rounded-[22px]",
 };
 
 /**
- * Dark glass ColorFillCard preset for dark dashboards, hero previews, portal banners, and credential boxes.
+ * Dark frosted dashboard/banner card preset matched to the Sign In card shell.
  */
 export const CARD_DARK_GLASS: Partial<ColorFillCardProps> = {
-  baseColor: "rgba(10, 10, 14, 0.82)",
-  fillColor: "rgba(18, 20, 28, 0.94)",
-  textColor: "#fcfcfd",
-  fillTextColor: "#ffffff",
-  secondaryTextColor: "#b9bbc6",
-  fillSecondaryTextColor: "#d1d5db",
-  borderColor: "rgba(255, 255, 255, 0.14)",
-  fillBorderColor: "rgba(255, 60, 0, 0.48)",
-  glow: true,
-  glowColor: "rgba(255, 60, 0, 0.22)",
-  origin: "bottom-left",
-  duration: 900,
-  lift: -2,
-  className: "cursor-default select-text backdrop-blur-xl",
+  ...SIGN_IN_CARD_SHARED,
+  lift: 0,
+  className: "cursor-default select-text rounded-[22px]",
 };
 
 /**
- * Crisp frosted-white ColorFillCard preset for dense forms, calculators, data tables, and ledgers.
+ * Unified form, calculator, and ledger card preset matched to the Sign In card shell.
  */
 export const CARD_SURFACE_LIGHT: Partial<ColorFillCardProps> = {
-  baseColor: "rgba(255, 255, 255, 0.96)",
-  fillColor: "#ffffff",
-  textColor: "#15191e",
-  fillTextColor: "#15191e",
-  secondaryTextColor: "#60646c",
-  fillSecondaryTextColor: "#52525b",
-  borderColor: "rgba(255, 255, 255, 0.26)",
-  fillBorderColor: "rgba(255, 60, 0, 0.5)",
-  glow: true,
-  glowColor: "rgba(255, 60, 0, 0.22)",
-  origin: "bottom-left",
-  duration: 900,
-  lift: -2,
-  className: "cursor-default select-text backdrop-blur-md",
+  ...SIGN_IN_CARD_SHARED,
+  lift: 0,
+  className: "cursor-default select-text rounded-[22px]",
 };

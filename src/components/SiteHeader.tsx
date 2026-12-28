@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Menu, X, ChevronDown, ArrowRight, Phone } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { OriginButton } from "@/components/ui/origin-button";
 import { ORIGIN_BTN_DARK_NAV, ORIGIN_BTN_SIGNAL } from "@/lib/button-presets";
 import { COMPANY_INFO, FINANCIAL_SERVICES, LOAN_PRODUCTS } from "@/lib/loan-products";
@@ -38,19 +39,13 @@ export function SiteHeader() {
       />
 
       <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="group flex items-center gap-3" onClick={() => setMenuOpen(false)}>
-          <svg
-            width="34"
-            height="34"
-            viewBox="0 0 36 36"
-            fill="none"
-            aria-hidden="true"
-            className="transition-transform duration-200 group-hover:scale-105"
-          >
-            <rect width="36" height="36" rx="9" fill="#14161c" stroke="rgba(255,61,0,0.5)" strokeWidth="1.2" />
-            <path d="M9 12.5H27M18 12.5V25M12 19.5H24" stroke="#FF3D00" strokeWidth="2.4" strokeLinecap="round" />
-          </svg>
-          <span className="text-[16px] font-semibold tracking-tight text-[#fcfcfd]">Time Matter</span>
+        <Link
+          to="/"
+          aria-label="Time Matter Digital Finance Pvt Ltd — Home"
+          className="group flex shrink-0 items-center"
+          onClick={() => setMenuOpen(false)}
+        >
+          <BrandLogo variant="header" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">

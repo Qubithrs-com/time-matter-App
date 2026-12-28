@@ -128,10 +128,10 @@ export function EmiEligibilityWidget({
   return (
     <ColorFillCard
       {...CARD_SURFACE_LIGHT}
-      className="overflow-hidden rounded-2xl p-0 shadow-xl cursor-default select-text"
+      className="overflow-hidden rounded-[22px] p-0 cursor-default select-text"
     >
-      {/* Mode Switch Header (Brex Underline Tabs + Category Pills) */}
-      <div className="flex flex-col gap-3 border-b border-[rgba(66,87,138,0.14)] bg-[#f3f3f7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      {/* Mode Switch Header (Underline Tabs + Category Pills) */}
+      <div className="flex flex-col gap-3 border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <BrexUnderlineTabs
           active={tab}
           onChange={setTab}
@@ -164,7 +164,9 @@ export function EmiEligibilityWidget({
               type="button"
               onClick={() => selectCategory(p.category)}
               className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold ${
-                category === p.category ? ORIGIN_BTN_SIGNAL : "[--ic-border:rgba(66,87,138,0.16)]"
+                category === p.category
+                  ? ORIGIN_BTN_SIGNAL
+                  : "[--ic-card:rgba(255,255,255,0.05)] [--ic-card-foreground:#d1d5db] [--ic-border:rgba(255,255,255,0.14)] [--ic-foreground:#ff6b18] [--ic-background:#ffffff]"
               }`}
             >
               {p.shortTitle}
@@ -180,7 +182,7 @@ export function EmiEligibilityWidget({
             <>
               <div>
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-sm font-semibold text-[#15191e]">Loan amount</label>
+                  <label className="text-sm font-semibold text-[#fcfcfd]">Loan amount</label>
                   <div className="flex items-center gap-1.5">
                     {QUICK_AMOUNTS.filter((q) => q.value <= maxPrincipal && q.value >= activeProduct.minAmountInr).map((q) => (
                       <OriginButton
@@ -188,13 +190,13 @@ export function EmiEligibilityWidget({
                         type="button"
                         onClick={() => setPrincipal(q.value)}
                         className={`h-7 rounded-md px-2.5 text-[11px] font-semibold ${
-                          principal === q.value ? ORIGIN_BTN_OBSIDIAN : ORIGIN_BTN_LIGHT_MUTED
+                          principal === q.value ? ORIGIN_BTN_SIGNAL : ORIGIN_BTN_LIGHT_MUTED
                         }`}
                       >
                         {q.label}
                       </OriginButton>
                     ))}
-                    <span className="ml-1 rounded-lg bg-[#fff4f0] px-3 py-1 text-base font-bold text-[#ff3d00] tabular-nums">
+                    <span className="ml-1 rounded-lg border border-[#ff3d00]/30 bg-[#ff3d00]/12 px-3 py-1 text-base font-bold text-[#ff8b66] tabular-nums">
                       {formatInr(principal)}
                     </span>
                   </div>
@@ -203,7 +205,7 @@ export function EmiEligibilityWidget({
                   type="range"
                   className="tm-slider"
                   style={{
-                    background: `linear-gradient(to right, #15191e ${principalFill}%, #dfe3ec ${principalFill}%)`,
+                    background: `linear-gradient(to right, #ff3d00 ${principalFill}%, rgba(255,255,255,0.16) ${principalFill}%)`,
                   }}
                   min={activeProduct.minAmountInr}
                   max={maxPrincipal}
@@ -211,7 +213,7 @@ export function EmiEligibilityWidget({
                   value={Math.min(principal, maxPrincipal)}
                   onChange={(e) => setPrincipal(Number(e.target.value))}
                 />
-                <div className="mt-1.5 flex justify-between text-[11px] font-medium text-[#60646c] tabular-nums">
+                <div className="mt-1.5 flex justify-between text-[11px] font-medium text-[#8b8d98] tabular-nums">
                   <span>{formatInr(activeProduct.minAmountInr)}</span>
                   <span>{formatInr(maxPrincipal)}</span>
                 </div>
@@ -219,8 +221,8 @@ export function EmiEligibilityWidget({
 
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
-                  <label className="text-sm font-semibold text-[#15191e]">Interest rate (p.a.)</label>
-                  <span className="rounded-lg bg-[#fff4f0] px-3 py-1 text-base font-bold text-[#ff3d00] tabular-nums">
+                  <label className="text-sm font-semibold text-[#fcfcfd]">Interest rate (p.a.)</label>
+                  <span className="rounded-lg border border-[#ff3d00]/30 bg-[#ff3d00]/12 px-3 py-1 text-base font-bold text-[#ff8b66] tabular-nums">
                     {rate.toFixed(2)}%
                   </span>
                 </div>
@@ -228,7 +230,7 @@ export function EmiEligibilityWidget({
                   type="range"
                   className="tm-slider"
                   style={{
-                    background: `linear-gradient(to right, #15191e ${rateFill}%, #dfe3ec ${rateFill}%)`,
+                    background: `linear-gradient(to right, #ff3d00 ${rateFill}%, rgba(255,255,255,0.16) ${rateFill}%)`,
                   }}
                   min={0}
                   max={24}
@@ -236,7 +238,7 @@ export function EmiEligibilityWidget({
                   value={rate}
                   onChange={(e) => setRate(Number(e.target.value))}
                 />
-                <div className="mt-1.5 flex justify-between text-[11px] font-medium text-[#60646c]">
+                <div className="mt-1.5 flex justify-between text-[11px] font-medium text-[#8b8d98]">
                   <span>0%</span>
                   <span>24%</span>
                 </div>
@@ -244,8 +246,8 @@ export function EmiEligibilityWidget({
 
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
-                  <label className="text-sm font-semibold text-[#15191e]">Loan tenure</label>
-                  <span className="rounded-lg bg-[#fff4f0] px-3 py-1 text-base font-bold text-[#ff3d00] tabular-nums">
+                  <label className="text-sm font-semibold text-[#fcfcfd]">Loan tenure</label>
+                  <span className="rounded-lg border border-[#ff3d00]/30 bg-[#ff3d00]/12 px-3 py-1 text-base font-bold text-[#ff8b66] tabular-nums">
                     {tenureMonths} mos ({(tenureMonths / 12).toFixed(1)} yrs)
                   </span>
                 </div>
@@ -253,7 +255,7 @@ export function EmiEligibilityWidget({
                   type="range"
                   className="tm-slider"
                   style={{
-                    background: `linear-gradient(to right, #15191e ${tenureFill}%, #dfe3ec ${tenureFill}%)`,
+                    background: `linear-gradient(to right, #ff3d00 ${tenureFill}%, rgba(255,255,255,0.16) ${tenureFill}%)`,
                   }}
                   min={activeProduct.minTenureMonths}
                   max={activeProduct.maxTenureMonths}
@@ -263,14 +265,14 @@ export function EmiEligibilityWidget({
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(66,87,138,0.15)] bg-[#f3f3f7] px-4 py-3">
-                <span className="text-xs font-semibold text-[#15191e]">Processing fee assumption</span>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3">
+                <span className="text-xs font-semibold text-[#fcfcfd]">Processing fee assumption</span>
                 <div className="flex items-center gap-3">
                   <input
                     type="range"
                     className="tm-slider w-28 sm:w-36"
                     style={{
-                      background: `linear-gradient(to right, #ff3d00 ${(processingFeePct / 4) * 100}%, #dfe3ec ${(processingFeePct / 4) * 100}%)`,
+                      background: `linear-gradient(to right, #ff3d00 ${(processingFeePct / 4) * 100}%, rgba(255,255,255,0.16) ${(processingFeePct / 4) * 100}%)`,
                     }}
                     min={0}
                     max={4}
@@ -278,7 +280,7 @@ export function EmiEligibilityWidget({
                     value={processingFeePct}
                     onChange={(e) => setProcessingFeePct(Number(e.target.value))}
                   />
-                  <span className="w-12 text-right text-sm font-bold text-[#ff3d00] tabular-nums">
+                  <span className="w-12 text-right text-sm font-bold text-[#ff8b66] tabular-nums">
                     {processingFeePct.toFixed(1)}%
                   </span>
                 </div>
@@ -287,27 +289,27 @@ export function EmiEligibilityWidget({
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">Net monthly income (₹)</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#d1d5db]">Net monthly income (₹)</label>
                 <input
                   type="number"
                   min={0}
                   value={monthlyIncome}
                   onChange={(e) => setMonthlyIncome(Number(e.target.value))}
-                  className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-4 text-sm font-semibold text-[#15191e] tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
+                  className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-[#fcfcfd] tabular-nums transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">Existing EMIs (₹)</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#d1d5db]">Existing EMIs (₹)</label>
                 <input
                   type="number"
                   min={0}
                   value={existingEmis}
                   onChange={(e) => setExistingEmis(Number(e.target.value))}
-                  className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-4 text-sm font-semibold text-[#15191e] tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
+                  className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-[#fcfcfd] tabular-nums transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">Employment profile</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#d1d5db]">Employment profile</label>
                 <select
                   value={employmentType}
                   onChange={(e) =>
@@ -318,27 +320,27 @@ export function EmiEligibilityWidget({
                         | "SELF_EMPLOYED_BUSINESS"
                     )
                   }
-                  className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm font-medium text-[#15191e] focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
+                  className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm font-medium text-[#fcfcfd] transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]"
                 >
-                  <option value="SALARIED">Salaried</option>
-                  <option value="SELF_EMPLOYED_PROFESSIONAL">Self-employed professional</option>
-                  <option value="SELF_EMPLOYED_BUSINESS">Self-employed business</option>
+                  <option value="SALARIED" className="bg-[#101218] text-[#fcfcfd]">Salaried</option>
+                  <option value="SELF_EMPLOYED_PROFESSIONAL" className="bg-[#101218] text-[#fcfcfd]">Self-employed professional</option>
+                  <option value="SELF_EMPLOYED_BUSINESS" className="bg-[#101218] text-[#fcfcfd]">Self-employed business</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">Tenure (months)</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#d1d5db]">Tenure (months)</label>
                 <input
                   type="number"
                   min={6}
                   max={activeProduct.maxTenureMonths}
                   value={tenureMonths}
                   onChange={(e) => setTenureMonths(Number(e.target.value))}
-                  className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-4 text-sm font-semibold text-[#15191e] tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
+                  className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-[#fcfcfd] tabular-nums transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]"
                 />
               </div>
               {["HOME", "MORTGAGE_LAP", "CAR"].includes(category) && (
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#d1d5db]">
                     Declared property or vehicle value (₹)
                   </label>
                   <input
@@ -346,7 +348,7 @@ export function EmiEligibilityWidget({
                     min={0}
                     value={collateralValue}
                     onChange={(e) => setCollateralValue(Number(e.target.value))}
-                    className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-4 text-sm font-semibold text-[#15191e] tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
+                    className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-[#fcfcfd] tabular-nums transition-colors focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00]"
                   />
                 </div>
               )}
@@ -518,8 +520,8 @@ export function EmiEligibilityWidget({
       </div>
 
       {/* Footer Strip */}
-      <div className="flex flex-col gap-2 border-t border-[rgba(66,87,138,0.14)] bg-[#f3f3f7] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p className="flex items-center gap-2 text-xs text-[#60646c]">
+      <div className="flex flex-col gap-2 border-t border-white/10 bg-white/[0.03] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="flex items-center gap-2 text-xs text-[#8b8d98]">
           <ShieldCheck className="h-4 w-4 shrink-0 text-[#ff3d00]" />
           Indicative estimate only. Final pricing, APR, and sanction depend on the regulated lender.
         </p>
@@ -527,7 +529,7 @@ export function EmiEligibilityWidget({
           <OriginButton
             type="button"
             onClick={() => setShowSchedule((v) => !v)}
-            className="h-8 shrink-0 rounded-lg px-3.5 text-xs font-semibold"
+            className="h-8 shrink-0 rounded-lg px-3.5 text-xs font-semibold [--ic-card:rgba(255,255,255,0.06)] [--ic-card-foreground:#fcfcfd] [--ic-border:rgba(255,255,255,0.14)] [--ic-foreground:#ff6b18] [--ic-background:#ffffff]"
           >
             {showSchedule ? "Hide amortization schedule" : "View amortization schedule"}
             {showSchedule ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -536,10 +538,10 @@ export function EmiEligibilityWidget({
       </div>
 
       {showSchedule && tab === "EMI" && emiResult && (
-        <div className="border-t border-[rgba(66,87,138,0.14)] bg-white p-4 sm:p-6">
-          <div className="max-h-64 overflow-x-auto rounded-xl border border-[rgba(66,87,138,0.16)]">
+        <div className="border-t border-white/10 bg-black/20 p-4 sm:p-6">
+          <div className="max-h-64 overflow-x-auto rounded-xl border border-white/12">
             <table className="w-full min-w-[520px] text-left text-xs tabular-nums">
-              <thead className="sticky top-0 bg-[#f3f3f7] text-[#15191e]">
+              <thead className="sticky top-0 bg-[#141720] text-[#fcfcfd]">
                 <tr>
                   <th className="px-3.5 py-2.5 font-semibold">Month</th>
                   <th className="px-3.5 py-2.5 font-semibold">Opening</th>
@@ -549,14 +551,14 @@ export function EmiEligibilityWidget({
                   <th className="px-3.5 py-2.5 font-semibold">Closing</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(66,87,138,0.1)]">
+              <tbody className="divide-y divide-white/10 text-[#d1d5db]">
                 {emiResult.amortizationSchedule.slice(0, 24).map((r) => (
-                  <tr key={r.month} className="hover:bg-[#f9f9fb]">
-                    <td className="px-3.5 py-2 font-medium">{r.month}</td>
+                  <tr key={r.month} className="hover:bg-white/[0.04]">
+                    <td className="px-3.5 py-2 font-medium text-[#fcfcfd]">{r.month}</td>
                     <td className="px-3.5 py-2">{formatInr(r.openingBalance)}</td>
-                    <td className="px-3.5 py-2 font-semibold">{formatInr(r.emi)}</td>
-                    <td className="px-3.5 py-2 text-[#006ef5]">{formatInr(r.principalComponent)}</td>
-                    <td className="px-3.5 py-2 text-[#ff3d00]">{formatInr(r.interestComponent)}</td>
+                    <td className="px-3.5 py-2 font-semibold text-[#fcfcfd]">{formatInr(r.emi)}</td>
+                    <td className="px-3.5 py-2 text-[#60a5fa]">{formatInr(r.principalComponent)}</td>
+                    <td className="px-3.5 py-2 text-[#ff6b18]">{formatInr(r.interestComponent)}</td>
                     <td className="px-3.5 py-2">{formatInr(r.closingBalance)}</td>
                   </tr>
                 ))}
