@@ -1,0 +1,44 @@
+@font-face{font-family:Inter;src:url('https://assets.21st.dev/42nd/studio/d0fca19f3c87adb86285af42084b0733a71ea668022edd5894e40a05d016dbfe/assets/inter.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+
+@font-face{font-family:Inter;src:url('https://assets.21st.dev/42nd/studio/d0fca19f3c87adb86285af42084b0733a71ea668022edd5894e40a05d016dbfe/assets/inter-medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+
+@font-face{font-family:MetricInter;src:url('https://assets.21st.dev/42nd/studio/d0fca19f3c87adb86285af42084b0733a71ea668022edd5894e40a05d016dbfe/assets/inter-medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+
+.savings-and-earnings-metrics-root {
+  isolation: isolate;
+  position: relative;
+}
+
+@scope (.savings-and-earnings-metrics-root) {
+  /* Restore native browser defaults stripped by Tailwind Preflight */
+  :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; margin: revert; }
+  :where(ol, ul) { list-style: revert; margin: revert; padding: revert; }
+  :where(img, svg, video, canvas) { max-width: revert; }
+  :where(a) { color: revert; text-decoration: revert; }
+  :where(button, input, select, textarea) { font: inherit; color: inherit; }
+
+*{box-sizing:border-box}
+:scope{}
+:scope{margin:0;background:#fff;color:#15191e;font-family:Inter,Arial,sans-serif}
+h2,h3,p{margin:0}
+.savings{background:#fff}
+.section-heading{padding:80px 72px 48px;text-align:center}
+.section-heading h2{font-size:48px;font-weight:500;line-height:48px;letter-spacing:-.96px}
+.metrics-area{padding-bottom:48px}
+.metrics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;max-width:1300px;margin:0 auto;padding:0 72px}
+.metric-label{font-size:24px;line-height:29px;font-weight:500;letter-spacing:-.48px;margin-top:16px}
+.metric-value{color:#ff3d00;font-size:48px;line-height:48px;font-weight:500;letter-spacing:-1.44px;margin-top:8px}
+.metric-description{font-size:16px;line-height:24px;letter-spacing:-.32px;color:#60646c;margin-top:16px}
+.section-disclaimer{padding:16px 72px 80px;text-align:center}
+.section-disclaimer p{font-size:10px;line-height:15px;font-weight:400;color:#60646c}
+@media(max-width:800px){.section-heading{padding:48px 24px 32px}.section-heading h2{font-size:36px;line-height:40px}.metrics-grid{grid-template-columns:1fr;padding:0 24px;gap:24px}.metric-value{font-size:40px;line-height:44px}.section-disclaimer{padding:16px 24px 48px}}
+/* Match the source's variable Inter settings. */
+body{font-feature-settings:"calt" 0,"cv01","cv05" 0,"cv10","liga" 0,"ss01" 0,"ss03","zero" 0;font-variation-settings:"wght" 400;-webkit-font-smoothing:antialiased}
+.section-heading h2,.metric-label{font-variation-settings:"wght" 600}
+.metric-value{font-variation-settings:"wght" 500}
+
+/* Preserve the live desktop page's scrollbar gutter in this short standalone page. */
+main{width:100%}
+
+.section-heading h2,.metric-label,.metric-value{font-family:MetricInter,Inter,Arial,sans-serif}
+}

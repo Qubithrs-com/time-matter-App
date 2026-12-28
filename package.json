@@ -12,14 +12,16 @@
   },
   "dependencies": {
     "animejs": "^4.0.0",
+    "clsx": "^2.1.1",
     "cookie-parser": "^1.4.7",
     "express": "^5.1.0",
     "lucide-react": "^0.511.0",
+    "motion": "^15.0.3",
     "multer": "^2.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0",
-    "three": "^0.176.0",
+    "tailwind-merge": "^3.7.3",
     "zod": "^3.25.0"
   },
   "devDependencies": {
@@ -30,7 +32,6 @@
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "@types/three": "^0.176.0",
     "@vitejs/plugin-react": "^4.5.0",
     "concurrently": "^9.1.2",
     "tailwindcss": "^4.1.8",

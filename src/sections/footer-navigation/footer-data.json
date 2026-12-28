@@ -1,0 +1,224 @@
+{
+  "cols": [
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "Corporate card",
+          "href": "/product/credit-card",
+          "target": "_self"
+        },
+        {
+          "label": "Business banking",
+          "href": "/product/business-account",
+          "target": "_self"
+        },
+        {
+          "label": "Expense management",
+          "href": "/product/expense-management",
+          "target": "_self"
+        },
+        {
+          "label": "Accounting automation",
+          "href": "/platform/accounting-automation",
+          "target": "_self"
+        },
+        {
+          "label": "Bill pay",
+          "href": "/product/bill-pay",
+          "target": "_self"
+        },
+        {
+          "label": "Travel",
+          "href": "/product/travel-expense-management",
+          "target": "_self"
+        },
+        {
+          "label": "Startups",
+          "href": "/solutions/startups",
+          "target": "_self"
+        },
+        {
+          "label": "Release notes",
+          "href": "/product-announcements",
+          "target": "_self"
+        }
+      ]
+    },
+    {
+      "title": "Platform",
+      "links": [
+        {
+          "label": "Intelligence",
+          "href": "/platform/intelligent-finance",
+          "target": "_self"
+        },
+        {
+          "label": "Global ready",
+          "href": "/product/global",
+          "target": "_self"
+        },
+        {
+          "label": "Native integrations",
+          "href": "/product/integrations",
+          "target": "_self"
+        },
+        {
+          "label": "Live Budgets",
+          "href": "/platform/budgets",
+          "target": "_self"
+        },
+        {
+          "label": "Reporting",
+          "href": "/platform/reporting",
+          "target": "_self"
+        },
+        {
+          "label": "Mobile app",
+          "href": "/product/mobile",
+          "target": "_self"
+        },
+        {
+          "label": "API",
+          "href": "/product/api",
+          "target": "_self"
+        }
+      ]
+    },
+    {
+      "title": "Company",
+      "links": [
+        {
+          "label": "About Brex",
+          "href": "/about",
+          "target": "_self"
+        },
+        {
+          "label": "Careers",
+          "href": "/careers",
+          "target": "_self"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact-us",
+          "target": "_self"
+        },
+        {
+          "label": "Partner portal",
+          "href": "/partners",
+          "target": "_self"
+        },
+        {
+          "label": "Press",
+          "href": "/journal/press",
+          "target": "_self"
+        },
+        {
+          "label": "Security",
+          "href": "/trust",
+          "target": "_self"
+        }
+      ]
+    },
+    {
+      "title": "Resources",
+      "links": [
+        {
+          "label": "Customer Hub",
+          "href": "/customer-hub",
+          "target": "_self"
+        },
+        {
+          "label": "Help center",
+          "href": "/support",
+          "target": "_self"
+        },
+        {
+          "label": "Resource center & blog",
+          "href": "/resources",
+          "target": "_self"
+        },
+        {
+          "label": "Spend trends",
+          "href": "/spend-trends",
+          "target": "_self"
+        },
+        {
+          "label": "Accounting services",
+          "href": "https://partners.brex.com/directory/",
+          "target": "_self"
+        },
+        {
+          "label": "Status",
+          "href": "https://status.brex.com",
+          "target": "_blank"
+        },
+        {
+          "label": "Implementation services",
+          "href": "/professional-services",
+          "target": "_self"
+        },
+        {
+          "label": "Legal",
+          "href": "/legal/platform-agreement",
+          "target": "_self"
+        },
+        {
+          "label": "Privacy",
+          "href": "https://privacy.brex.com/",
+          "target": "_blank"
+        }
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "label": "Brex logo",
+      "href": "/",
+      "target": "_self",
+      "src": "https://assets.21st.dev/42nd/studio/12c4f1eafe17a1ad7179ffc34f5ee1dec4307f22ca76ce6635820e8640809a06/assets/icon-0.svg"
+    },
+    {
+      "label": "Facebook",
+      "href": "https://www.facebook.com/BrexHQ/",
+      "target": "_blank",
+      "src": "https://assets.21st.dev/42nd/studio/12c4f1eafe17a1ad7179ffc34f5ee1dec4307f22ca76ce6635820e8640809a06/assets/icon-1.svg"
+    },
+    {
+      "label": "Youtube",
+      "href": "https://www.youtube.com/channel/UCQQB8ThG8aBLvp50R0OcscA/",
+      "target": "_blank",
+      "src": "https://assets.21st.dev/42nd/studio/12c4f1eafe17a1ad7179ffc34f5ee1dec4307f22ca76ce6635820e8640809a06/assets/icon-2.svg"
+    },
+    {
+      "label": "Instagram",
+      "href": "https://www.instagram.com/brexhq/",
+      "target": "_blank",
+      "src": "https://assets.21st.dev/42nd/studio/12c4f1eafe17a1ad7179ffc34f5ee1dec4307f22ca76ce6635820e8640809a06/assets/icon-3.svg"
+    },
+    {
+      "label": "Linkedin",
+      "href": "https://www.linkedin.com/company/brexhq/",
+      "target": "_blank",
+      "src": "https://assets.21st.dev/42nd/studio/12c4f1eafe17a1ad7179ffc34f5ee1dec4307f22ca76ce6635820e8640809a06/assets/icon-4.svg"
+    },
+    {
+      "label": "Twitter",
+      "href": "https://twitter.com/brexHQ/",
+      "target": "_blank",
+      "src": "https://assets.21st.dev/42nd/studio/12c4f1eafe17a1ad7179ffc34f5ee1dec4307f22ca76ce6635820e8640809a06/assets/icon-5.svg"
+    },
+    {
+      "label": "Download the Brex app from the Apple app store",
+      "href": "https://apps.apple.com/us/app/brex/id1472905508",
+      "target": "_blank",
+      "src": "https://assets.21st.dev/42nd/studio/12c4f1eafe17a1ad7179ffc34f5ee1dec4307f22ca76ce6635820e8640809a06/assets/icon-6.svg"
+    },
+    {
+      "label": "Download the Brex app from the Google Play store",
+      "href": "https://play.google.com/store/apps/details?id=com.brex.mobile&hl=en",
+      "target": "_blank",
+      "src": "https://assets.21st.dev/42nd/studio/12c4f1eafe17a1ad7179ffc34f5ee1dec4307f22ca76ce6635820e8640809a06/assets/icon-7.svg"
+    }
+  ]
+}

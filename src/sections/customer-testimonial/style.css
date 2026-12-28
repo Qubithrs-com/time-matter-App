@@ -1,0 +1,35 @@
+@font-face{font-family:Inter;src:url('https://assets.21st.dev/42nd/studio/c0529bf5e8b8548e6edab3ecb0f9cf169c5c17e4cf029bbae4fffda37019b007/assets/inter.woff2') format('woff2');font-weight:400 700;font-display:swap}
+
+@font-face{font-family:Flecha;src:url('https://assets.21st.dev/42nd/studio/c0529bf5e8b8548e6edab3ecb0f9cf169c5c17e4cf029bbae4fffda37019b007/assets/flecha.woff2') format('woff2');font-weight:400;font-display:swap}
+
+.customer-testimonial-root {
+  isolation: isolate;
+  position: relative;
+}
+
+@scope (.customer-testimonial-root) {
+  /* Restore native browser defaults stripped by Tailwind Preflight */
+  :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; margin: revert; }
+  :where(ol, ul) { list-style: revert; margin: revert; padding: revert; }
+  :where(img, svg, video, canvas) { max-width: revert; }
+  :where(a) { color: revert; text-decoration: revert; }
+  :where(button, input, select, textarea) { font: inherit; color: inherit; }
+
+*{box-sizing:border-box}:scope{}:scope{margin:0;font-synthesis:none;font-family:Inter,Arial,sans-serif;color:#15191e;background:#f3f3f7}
+main{width:100%}
+.testimonials{padding:80px 72px 48px;background:#f3f3f7}
+.tabs{height:45px;display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-evenly;gap:12px;align-items:start}
+.tabs button{position:relative;margin-top:6px;display:flex;align-items:center;justify-content:center;height:32px;padding:0 8px;border:0;border-radius:10px;background:transparent;color:#6f737b;cursor:pointer;font:500 14px/20px Inter,Arial,sans-serif}
+.tabs button:hover,.tabs button.selected{color:#15191e}.tabs button:focus-visible{outline:2px solid #15191e;outline-offset:3px}
+.indicator{position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:4px;background:#15191e;opacity:0}.selected .indicator{opacity:1}
+.panel{margin-top:48px;display:grid;grid-template-columns:1fr 1fr}
+.portrait{display:block;width:100%;height:auto;object-fit:cover;border-radius:12px}
+.content{margin-left:48px;display:flex;align-items:center}.copy{display:flex;flex-direction:column;align-items:flex-start;width:100%}
+.logo{display:block;width:250px;height:auto;aspect-ratio:2000/653;object-fit:contain}
+h4{margin:24px 0 0;font:500 36px/40px Flecha,Georgia,serif;width:100%}
+p{margin:24px 0 0;font-size:16px;line-height:24px;color:#60646c}p a{color:inherit;text-decoration:underline}
+.case-study{margin-top:32px;color:#ff3d00;text-decoration:none;font-size:16px;line-height:24px}.case-study span{display:inline-block;padding-left:4px;line-height:16px;transition:transform .2s ease}.case-study:hover{color:#ff5900}.case-study:hover span{transform:translateX(4px)}
+@media(max-width:767px){.testimonials{padding:48px 24px}.tabs{justify-content:space-between}.panel{grid-template-columns:1fr;margin-top:32px}.content{margin:32px 0 0}.logo{width:200px}h4{font-size:30px;line-height:34px}}
+
+.tabs button{letter-spacing:-.28px}p{letter-spacing:-.32px;font-variation-settings:"wght" 400}h4{font-variation-settings:"wght" 500}.case-study{font-variation-settings:"wght" 500}h4,p,.case-study{font-feature-settings:"calt" 0,"cv01","cv05" 0,"cv10","liga" 0,"ss01" 0,"ss03","zero" 0}
+}

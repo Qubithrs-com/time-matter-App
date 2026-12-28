@@ -1,0 +1,42 @@
+@font-face{font-family:SourceInter;src:url('https://assets.21st.dev/42nd/studio/3fe57555bd63e68e62fca3155c4e4e42560c5ede6cdee4400fb54468fe7ad562/assets/inter-medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+
+.financial-product-overview-root {
+  isolation: isolate;
+  position: relative;
+}
+
+@scope (.financial-product-overview-root) {
+  /* Restore native browser defaults stripped by Tailwind Preflight */
+  :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; margin: revert; }
+  :where(ol, ul) { list-style: revert; margin: revert; padding: revert; }
+  :where(img, svg, video, canvas) { max-width: revert; }
+  :where(a) { color: revert; text-decoration: revert; }
+  :where(button, input, select, textarea) { font: inherit; color: inherit; }
+
+*{box-sizing:border-box}
+:scope{}
+:scope{margin:0;background:#fff;color:#15191e;font-family:SourceInter,Arial,sans-serif}
+h2,h3,h4{margin:0;font-weight:500}
+.section-heading{padding:48px 0 16px}
+.heading-grid{display:grid;grid-template-columns:repeat(24,1fr);padding:0 72px;max-width:1680px;margin:auto}
+.heading-content{grid-column:5/span 16;text-align:center;display:flex;flex-direction:column;align-items:center}
+.section-heading h2{font-size:48px;line-height:48px;letter-spacing:-.96px;margin-top:24px}
+.section-heading h3{font-size:20px;line-height:24px;letter-spacing:-.4px;margin-top:16px;color:#60646c}
+.products-wrapper{padding:48px 0 80px}
+.products{display:flex;gap:16px;padding:0 72px;max-width:1680px;margin:auto;align-items:stretch}
+.product-link{display:block;flex:1;min-width:0;color:inherit;text-decoration:none}
+.product-tile{height:100%;min-height:320px;border-radius:12px;overflow:hidden;padding:32px;background:#fff;transition:box-shadow .5s ease-in-out,border .5s ease-in-out}
+.product-tile:hover{box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.tile-content{height:260px;position:relative;display:flex;flex-direction:column;gap:24px}
+.tile-background{position:absolute;inset:-32px;width:calc(100% + 64px);height:calc(100% + 64px);object-fit:cover}
+.tile-copy{position:relative;flex-shrink:0}
+.tile-copy h3{font-size:24px;line-height:29px}
+.tile-copy h4{margin-top:8px;font-size:14px;line-height:21px;letter-spacing:-.28px;color:#60646c}
+.tile-media{position:relative;flex:1;min-height:0;width:calc(100% + 64px);margin:0 -32px -32px;overflow:hidden}
+.tile-media img{width:100%;height:100%;object-fit:cover;object-position:center top}
+@media(max-width:1023px){.heading-grid,.products{padding-left:48px;padding-right:48px}.products{flex-wrap:wrap}.product-link{flex-basis:calc(33.33% - 16px)}.heading-content{grid-column:3/span 20}}
+@media(max-width:766px){.section-heading{padding-top:40px}.heading-grid,.products{padding-left:24px;padding-right:24px}.heading-content{grid-column:1/-1}.section-heading h2{font-size:36px;line-height:40px}.section-heading h3{font-size:18px;line-height:24px}.product-link{flex-basis:100%}.tile-media img{object-position:center}}
+/* Reserve the live desktop page's 15px scrollbar gutter. */
+#financial-overview{width:100%}
+.product-link:focus-visible{outline:1px auto #101010}
+}

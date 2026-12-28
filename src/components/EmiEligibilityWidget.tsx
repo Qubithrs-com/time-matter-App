@@ -1,6 +1,15 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Calculator, TrendingUp, ChevronDown, ChevronUp, ArrowRight, ShieldCheck } from "lucide-react";
+import { OriginButton } from "@/components/ui/origin-button";
+import { ColorFillCard } from "@/components/ui/color-fill-card";
+import { BrexUnderlineTabs } from "@/components/ui/brex-elements";
+import { CARD_DARK_GLASS, CARD_SURFACE_LIGHT } from "@/lib/card-presets";
+import {
+  ORIGIN_BTN_LIGHT_MUTED,
+  ORIGIN_BTN_OBSIDIAN,
+  ORIGIN_BTN_SIGNAL,
+} from "@/lib/button-presets";
 import { calculateEmi, estimateEligibility, formatInr } from "@/lib/financial-engine";
 import { LOAN_PRODUCTS } from "@/lib/loan-products";
 import type { LoanCategory } from "@/lib/types";
@@ -19,6 +28,7 @@ export function EmiEligibilityWidget({
   defaultCategory?: LoanCategory;
   defaultTab?: "EMI" | "ELIGIBILITY";
 }) {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<"EMI" | "ELIGIBILITY">(defaultTab);
   const [category, setCategory] = useState<LoanCategory>(defaultCategory);
 
@@ -116,50 +126,49 @@ export function EmiEligibilityWidget({
   const principalStroke = (principalShare / 100) * circumference;
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl shadow-slate-900/5">
-      {/* Mode Switch Header */}
-      <div className="flex flex-col gap-3 border-b border-slate-200/80 bg-slate-50/70 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
-          <button
-            type="button"
-            onClick={() => setTab("EMI")}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-              tab === "EMI"
-                ? "bg-brand-900 text-white shadow-xs"
-                : "text-muted hover:text-ink"
-            }`}
-          >
-            <Calculator className="h-4 w-4" strokeWidth={1.75} />
-            EMI Calculator
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("ELIGIBILITY")}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-              tab === "ELIGIBILITY"
-                ? "bg-brand-900 text-white shadow-xs"
-                : "text-muted hover:text-ink"
-            }`}
-          >
-            <TrendingUp className="h-4 w-4" strokeWidth={1.75} />
-            Eligibility Engine
-          </button>
-        </div>
+    <ColorFillCard
+      {...CARD_SURFACE_LIGHT}
+      className="overflow-hidden rounded-2xl p-0 shadow-xl cursor-default select-text"
+    >
+      {/* Mode Switch Header (Brex Underline Tabs + Category Pills) */}
+      <div className="flex flex-col gap-3 border-b border-[rgba(66,87,138,0.14)] bg-[#f3f3f7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <BrexUnderlineTabs
+          active={tab}
+          onChange={setTab}
+          items={[
+            {
+              id: "EMI",
+              label: (
+                <>
+                  <Calculator className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  EMI Calculator
+                </>
+              ),
+            },
+            {
+              id: "ELIGIBILITY",
+              label: (
+                <>
+                  <TrendingUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  Eligibility Engine
+                </>
+              ),
+            },
+          ]}
+        />
 
         <div className="flex gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
           {LOAN_PRODUCTS.map((p) => (
-            <button
+            <OriginButton
               key={p.id}
               type="button"
               onClick={() => selectCategory(p.category)}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                category === p.category
-                  ? "bg-emerald-600 text-white"
-                  : "bg-white text-slate-600 ring-1 ring-slate-200 hover:text-brand-900"
+              className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold ${
+                category === p.category ? ORIGIN_BTN_SIGNAL : "[--ic-border:rgba(66,87,138,0.16)]"
               }`}
             >
               {p.shortTitle}
-            </button>
+            </OriginButton>
           ))}
         </div>
       </div>
@@ -171,23 +180,21 @@ export function EmiEligibilityWidget({
             <>
               <div>
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-sm font-semibold text-ink">Loan amount</label>
+                  <label className="text-sm font-semibold text-[#15191e]">Loan amount</label>
                   <div className="flex items-center gap-1.5">
                     {QUICK_AMOUNTS.filter((q) => q.value <= maxPrincipal && q.value >= activeProduct.minAmountInr).map((q) => (
-                      <button
+                      <OriginButton
                         key={q.label}
                         type="button"
                         onClick={() => setPrincipal(q.value)}
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                          principal === q.value
-                            ? "bg-brand-900 text-white"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        className={`h-7 rounded-md px-2.5 text-[11px] font-semibold ${
+                          principal === q.value ? ORIGIN_BTN_OBSIDIAN : ORIGIN_BTN_LIGHT_MUTED
                         }`}
                       >
                         {q.label}
-                      </button>
+                      </OriginButton>
                     ))}
-                    <span className="ml-1 rounded-lg bg-brand-50 px-3 py-1 text-base font-bold text-brand-900 tabular-nums">
+                    <span className="ml-1 rounded-lg bg-[#fff4f0] px-3 py-1 text-base font-bold text-[#ff3d00] tabular-nums">
                       {formatInr(principal)}
                     </span>
                   </div>
@@ -196,7 +203,7 @@ export function EmiEligibilityWidget({
                   type="range"
                   className="tm-slider"
                   style={{
-                    background: `linear-gradient(to right, #0b1b36 ${principalFill}%, #e2e8f0 ${principalFill}%)`,
+                    background: `linear-gradient(to right, #15191e ${principalFill}%, #dfe3ec ${principalFill}%)`,
                   }}
                   min={activeProduct.minAmountInr}
                   max={maxPrincipal}
@@ -204,7 +211,7 @@ export function EmiEligibilityWidget({
                   value={Math.min(principal, maxPrincipal)}
                   onChange={(e) => setPrincipal(Number(e.target.value))}
                 />
-                <div className="mt-1.5 flex justify-between text-[11px] font-medium text-muted tabular-nums">
+                <div className="mt-1.5 flex justify-between text-[11px] font-medium text-[#60646c] tabular-nums">
                   <span>{formatInr(activeProduct.minAmountInr)}</span>
                   <span>{formatInr(maxPrincipal)}</span>
                 </div>
@@ -212,8 +219,8 @@ export function EmiEligibilityWidget({
 
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
-                  <label className="text-sm font-semibold text-ink">Interest rate (p.a.)</label>
-                  <span className="rounded-lg bg-brand-50 px-3 py-1 text-base font-bold text-brand-900 tabular-nums">
+                  <label className="text-sm font-semibold text-[#15191e]">Interest rate (p.a.)</label>
+                  <span className="rounded-lg bg-[#fff4f0] px-3 py-1 text-base font-bold text-[#ff3d00] tabular-nums">
                     {rate.toFixed(2)}%
                   </span>
                 </div>
@@ -221,7 +228,7 @@ export function EmiEligibilityWidget({
                   type="range"
                   className="tm-slider"
                   style={{
-                    background: `linear-gradient(to right, #0b1b36 ${rateFill}%, #e2e8f0 ${rateFill}%)`,
+                    background: `linear-gradient(to right, #15191e ${rateFill}%, #dfe3ec ${rateFill}%)`,
                   }}
                   min={0}
                   max={24}
@@ -229,7 +236,7 @@ export function EmiEligibilityWidget({
                   value={rate}
                   onChange={(e) => setRate(Number(e.target.value))}
                 />
-                <div className="mt-1.5 flex justify-between text-[11px] font-medium text-muted">
+                <div className="mt-1.5 flex justify-between text-[11px] font-medium text-[#60646c]">
                   <span>0%</span>
                   <span>24%</span>
                 </div>
@@ -237,8 +244,8 @@ export function EmiEligibilityWidget({
 
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
-                  <label className="text-sm font-semibold text-ink">Loan tenure</label>
-                  <span className="rounded-lg bg-brand-50 px-3 py-1 text-base font-bold text-brand-900 tabular-nums">
+                  <label className="text-sm font-semibold text-[#15191e]">Loan tenure</label>
+                  <span className="rounded-lg bg-[#fff4f0] px-3 py-1 text-base font-bold text-[#ff3d00] tabular-nums">
                     {tenureMonths} mos ({(tenureMonths / 12).toFixed(1)} yrs)
                   </span>
                 </div>
@@ -246,7 +253,7 @@ export function EmiEligibilityWidget({
                   type="range"
                   className="tm-slider"
                   style={{
-                    background: `linear-gradient(to right, #0b1b36 ${tenureFill}%, #e2e8f0 ${tenureFill}%)`,
+                    background: `linear-gradient(to right, #15191e ${tenureFill}%, #dfe3ec ${tenureFill}%)`,
                   }}
                   min={activeProduct.minTenureMonths}
                   max={activeProduct.maxTenureMonths}
@@ -256,14 +263,14 @@ export function EmiEligibilityWidget({
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <span className="text-xs font-semibold text-slate-700">Processing fee assumption</span>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(66,87,138,0.15)] bg-[#f3f3f7] px-4 py-3">
+                <span className="text-xs font-semibold text-[#15191e]">Processing fee assumption</span>
                 <div className="flex items-center gap-3">
                   <input
                     type="range"
                     className="tm-slider w-28 sm:w-36"
                     style={{
-                      background: `linear-gradient(to right, #059669 ${(processingFeePct / 4) * 100}%, #e2e8f0 ${(processingFeePct / 4) * 100}%)`,
+                      background: `linear-gradient(to right, #ff3d00 ${(processingFeePct / 4) * 100}%, #dfe3ec ${(processingFeePct / 4) * 100}%)`,
                     }}
                     min={0}
                     max={4}
@@ -271,7 +278,7 @@ export function EmiEligibilityWidget({
                     value={processingFeePct}
                     onChange={(e) => setProcessingFeePct(Number(e.target.value))}
                   />
-                  <span className="w-12 text-right text-sm font-bold text-trust-700 tabular-nums">
+                  <span className="w-12 text-right text-sm font-bold text-[#ff3d00] tabular-nums">
                     {processingFeePct.toFixed(1)}%
                   </span>
                 </div>
@@ -280,27 +287,27 @@ export function EmiEligibilityWidget({
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">Net monthly income (₹)</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">Net monthly income (₹)</label>
                 <input
                   type="number"
                   min={0}
                   value={monthlyIncome}
                   onChange={(e) => setMonthlyIncome(Number(e.target.value))}
-                  className="h-12 w-full rounded-xl border border-slate-200 bg-surface px-4 text-sm font-semibold tabular-nums focus:bg-white"
+                  className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-4 text-sm font-semibold text-[#15191e] tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">Existing EMIs (₹)</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">Existing EMIs (₹)</label>
                 <input
                   type="number"
                   min={0}
                   value={existingEmis}
                   onChange={(e) => setExistingEmis(Number(e.target.value))}
-                  className="h-12 w-full rounded-xl border border-slate-200 bg-surface px-4 text-sm font-semibold tabular-nums focus:bg-white"
+                  className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-4 text-sm font-semibold text-[#15191e] tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">Employment profile</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">Employment profile</label>
                 <select
                   value={employmentType}
                   onChange={(e) =>
@@ -311,7 +318,7 @@ export function EmiEligibilityWidget({
                         | "SELF_EMPLOYED_BUSINESS"
                     )
                   }
-                  className="h-12 w-full rounded-xl border border-slate-200 bg-surface px-3 text-sm font-medium focus:bg-white"
+                  className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-3 text-sm font-medium text-[#15191e] focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
                 >
                   <option value="SALARIED">Salaried</option>
                   <option value="SELF_EMPLOYED_PROFESSIONAL">Self-employed professional</option>
@@ -319,19 +326,19 @@ export function EmiEligibilityWidget({
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">Tenure (months)</label>
+                <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">Tenure (months)</label>
                 <input
                   type="number"
                   min={6}
                   max={activeProduct.maxTenureMonths}
                   value={tenureMonths}
                   onChange={(e) => setTenureMonths(Number(e.target.value))}
-                  className="h-12 w-full rounded-xl border border-slate-200 bg-surface px-4 text-sm font-semibold tabular-nums focus:bg-white"
+                  className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-4 text-sm font-semibold text-[#15191e] tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
                 />
               </div>
               {["HOME", "MORTGAGE_LAP", "CAR"].includes(category) && (
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#15191e]">
                     Declared property or vehicle value (₹)
                   </label>
                   <input
@@ -339,7 +346,7 @@ export function EmiEligibilityWidget({
                     min={0}
                     value={collateralValue}
                     onChange={(e) => setCollateralValue(Number(e.target.value))}
-                    className="h-12 w-full rounded-xl border border-slate-200 bg-surface px-4 text-sm font-semibold tabular-nums focus:bg-white"
+                    className="h-12 w-full rounded-xl border border-[rgba(66,87,138,0.18)] bg-[#f8f8f8] px-4 text-sm font-semibold text-[#15191e] tabular-nums focus:border-[#006ef5] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#006ef5]"
                   />
                 </div>
               )}
@@ -347,14 +354,18 @@ export function EmiEligibilityWidget({
           )}
         </div>
 
-        {/* High-Impact Result Console with Donut Chart */}
-        <div className="relative overflow-hidden rounded-2xl bg-brand-950 p-6 text-white lg:col-span-5">
+        {/* Midnight Obsidian Result Console with Brex Metric Typography */}
+        <ColorFillCard
+          {...CARD_DARK_GLASS}
+          origin="mouse"
+          className="relative overflow-hidden rounded-xl p-6 text-white lg:col-span-5 cursor-default select-text"
+        >
           {tab === "EMI" && emiResult ? (
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs font-medium text-emerald-400">Estimated monthly EMI</div>
-                  <div className="mt-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+                  <div className="text-xs font-medium text-[#8b8d98]">Estimated monthly EMI</div>
+                  <div className="mt-1 text-3xl font-semibold tracking-tight text-[#ff3d00] tabular-nums sm:text-4xl">
                     {formatInr(emiResult.monthlyEmi)}
                   </div>
                 </div>
@@ -365,7 +376,7 @@ export function EmiEligibilityWidget({
                     cy="62"
                     r={radius}
                     fill="none"
-                    stroke="#f59e0b"
+                    stroke="#ff3d00"
                     strokeWidth="12"
                     strokeDasharray={circumference}
                     strokeDashoffset="0"
@@ -375,7 +386,7 @@ export function EmiEligibilityWidget({
                     cy="62"
                     r={radius}
                     fill="none"
-                    stroke="#10b981"
+                    stroke="#006ef5"
                     strokeWidth="12"
                     strokeLinecap="round"
                     strokeDasharray={`${principalStroke} ${circumference}`}
@@ -385,104 +396,150 @@ export function EmiEligibilityWidget({
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="rounded-xl bg-white/5 p-3">
-                  <div className="flex items-center gap-1.5 text-slate-300">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <ColorFillCard
+                  baseColor="rgba(255,255,255,0.06)"
+                  fillColor="rgba(255,255,255,0.12)"
+                  textColor="#fcfcfd"
+                  fillTextColor="#ffffff"
+                  borderColor="rgba(255,255,255,0.08)"
+                  fillBorderColor="rgba(255,60,0,0.45)"
+                  duration={650}
+                  lift={-2}
+                  className="rounded-xl p-3 cursor-default select-text"
+                >
+                  <div className="flex items-center gap-1.5 text-[#b9bbc6]">
+                    <span className="h-2 w-2 rounded-full bg-[#006ef5]" />
                     Principal
                   </div>
                   <div className="mt-1 text-sm font-bold tabular-nums">{formatInr(emiResult.principal)}</div>
-                </div>
-                <div className="rounded-xl bg-white/5 p-3">
-                  <div className="flex items-center gap-1.5 text-slate-300">
-                    <span className="h-2 w-2 rounded-full bg-amber-400" />
+                </ColorFillCard>
+                <ColorFillCard
+                  baseColor="rgba(255,255,255,0.06)"
+                  fillColor="rgba(255,255,255,0.12)"
+                  textColor="#fcfcfd"
+                  fillTextColor="#ffffff"
+                  borderColor="rgba(255,255,255,0.08)"
+                  fillBorderColor="rgba(255,60,0,0.45)"
+                  duration={650}
+                  lift={-2}
+                  className="rounded-xl p-3 cursor-default select-text"
+                >
+                  <div className="flex items-center gap-1.5 text-[#b9bbc6]">
+                    <span className="h-2 w-2 rounded-full bg-[#ff3d00]" />
                     Total interest
                   </div>
                   <div className="mt-1 text-sm font-bold tabular-nums">{formatInr(emiResult.totalInterest)}</div>
-                </div>
+                </ColorFillCard>
               </div>
 
               <div className="space-y-2 border-t border-white/10 pt-3 text-xs tabular-nums">
-                <div className="flex justify-between text-slate-300">
+                <div className="flex justify-between text-[#b9bbc6]">
                   <span>Processing fee (est.)</span>
                   <span className="font-semibold text-white">{formatInr(emiResult.processingFee)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold">
                   <span>Total repayment</span>
-                  <span className="text-emerald-400">{formatInr(emiResult.totalRepayment)}</span>
+                  <span className="text-[#ff6b18]">{formatInr(emiResult.totalRepayment)}</span>
                 </div>
               </div>
 
-              <Link
-                to={`/apply?category=${category}&amount=${principal}&tenure=${tenureMonths}`}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 text-sm font-bold text-slate-950 transition-colors hover:bg-emerald-400"
+              <OriginButton
+                type="button"
+                onClick={() => navigate(`/apply?category=${category}&amount=${principal}&tenure=${tenureMonths}`)}
+                className={`h-12 w-full rounded-[10px] px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
               >
                 Apply for {activeProduct.shortTitle} Loan
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </OriginButton>
             </div>
           ) : (
             <div className="space-y-5">
               <div>
-                <div className="flex items-center justify-between text-xs font-medium text-emerald-400">
+                <div className="flex items-center justify-between text-xs font-medium text-[#8b8d98]">
                   <span>Indicative eligible amount</span>
-                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-slate-200">
+                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-[#fcfcfd]">
                     {eligibilityResult.policyVersion}
                   </span>
                 </div>
-                <div className="mt-1.5 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+                <div className="mt-1.5 text-3xl font-semibold tracking-tight text-[#ff3d00] tabular-nums sm:text-4xl">
                   {formatInr(eligibilityResult.estimatedEligibleAmount)}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
-                <div className="rounded-xl bg-white/5 p-3">
-                  <div className="text-slate-300">Max affordable EMI</div>
+                <ColorFillCard
+                  baseColor="rgba(255,255,255,0.06)"
+                  fillColor="rgba(255,255,255,0.12)"
+                  textColor="#fcfcfd"
+                  fillTextColor="#ffffff"
+                  borderColor="rgba(255,255,255,0.08)"
+                  fillBorderColor="rgba(255,60,0,0.45)"
+                  duration={650}
+                  lift={-2}
+                  className="rounded-xl p-3 cursor-default select-text"
+                >
+                  <div className="text-[#b9bbc6]">Max affordable EMI</div>
                   <div className="mt-1 text-sm font-bold">{formatInr(eligibilityResult.maxAffordableEmi)}</div>
-                </div>
-                <div className="rounded-xl bg-white/5 p-3">
-                  <div className="text-slate-300">FOIR / Band</div>
-                  <div className="mt-1 text-sm font-bold text-emerald-400">
+                </ColorFillCard>
+                <ColorFillCard
+                  baseColor="rgba(255,255,255,0.06)"
+                  fillColor="rgba(255,255,255,0.12)"
+                  textColor="#fcfcfd"
+                  fillTextColor="#ffffff"
+                  borderColor="rgba(255,255,255,0.08)"
+                  fillBorderColor="rgba(255,60,0,0.45)"
+                  duration={650}
+                  lift={-2}
+                  className="rounded-xl p-3 cursor-default select-text"
+                >
+                  <div className="text-[#b9bbc6]">FOIR / Band</div>
+                  <div className="mt-1 text-sm font-bold text-[#ff6b18]">
                     {eligibilityResult.appliedFoirPct}% · {eligibilityResult.affordabilityBand}
                   </div>
-                </div>
+                </ColorFillCard>
               </div>
-              <p className="text-xs leading-relaxed text-slate-300">
+              <p className="text-xs leading-relaxed text-[#b9bbc6]">
                 {eligibilityResult.reasons[0]}
               </p>
-              <Link
-                to={`/apply?category=${category}&amount=${Math.max(50000, eligibilityResult.estimatedEligibleAmount)}&tenure=${tenureMonths}`}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 text-sm font-bold text-slate-950 transition-colors hover:bg-emerald-400"
+              <OriginButton
+                type="button"
+                onClick={() =>
+                  navigate(
+                    `/apply?category=${category}&amount=${Math.max(50000, eligibilityResult.estimatedEligibleAmount)}&tenure=${tenureMonths}`
+                  )
+                }
+                className={`h-12 w-full rounded-[10px] px-6 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
               >
                 Continue to application
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </OriginButton>
             </div>
           )}
-        </div>
+        </ColorFillCard>
       </div>
 
       {/* Footer Strip */}
-      <div className="flex flex-col gap-2 border-t border-slate-200/80 bg-slate-50 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p className="flex items-center gap-2 text-xs text-muted">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-trust-600" />
+      <div className="flex flex-col gap-2 border-t border-[rgba(66,87,138,0.14)] bg-[#f3f3f7] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="flex items-center gap-2 text-xs text-[#60646c]">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#ff3d00]" />
           Indicative estimate only. Final pricing, APR, and sanction depend on the regulated lender.
         </p>
         {tab === "EMI" && emiResult && (
-          <button
+          <OriginButton
             type="button"
             onClick={() => setShowSchedule((v) => !v)}
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-900 hover:underline"
+            className="h-8 shrink-0 rounded-lg px-3.5 text-xs font-semibold"
           >
             {showSchedule ? "Hide amortization schedule" : "View amortization schedule"}
             {showSchedule ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-          </button>
+          </OriginButton>
         )}
       </div>
 
       {showSchedule && tab === "EMI" && emiResult && (
-        <div className="border-t border-slate-200 bg-white p-4 sm:p-6">
-          <div className="max-h-64 overflow-x-auto rounded-xl border border-slate-200">
+        <div className="border-t border-[rgba(66,87,138,0.14)] bg-white p-4 sm:p-6">
+          <div className="max-h-64 overflow-x-auto rounded-xl border border-[rgba(66,87,138,0.16)]">
             <table className="w-full min-w-[520px] text-left text-xs tabular-nums">
-              <thead className="sticky top-0 bg-slate-50 text-slate-700">
+              <thead className="sticky top-0 bg-[#f3f3f7] text-[#15191e]">
                 <tr>
                   <th className="px-3.5 py-2.5 font-semibold">Month</th>
                   <th className="px-3.5 py-2.5 font-semibold">Opening</th>
@@ -492,14 +549,14 @@ export function EmiEligibilityWidget({
                   <th className="px-3.5 py-2.5 font-semibold">Closing</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[rgba(66,87,138,0.1)]">
                 {emiResult.amortizationSchedule.slice(0, 24).map((r) => (
-                  <tr key={r.month} className="hover:bg-slate-50">
+                  <tr key={r.month} className="hover:bg-[#f9f9fb]">
                     <td className="px-3.5 py-2 font-medium">{r.month}</td>
                     <td className="px-3.5 py-2">{formatInr(r.openingBalance)}</td>
                     <td className="px-3.5 py-2 font-semibold">{formatInr(r.emi)}</td>
-                    <td className="px-3.5 py-2 text-trust-700">{formatInr(r.principalComponent)}</td>
-                    <td className="px-3.5 py-2 text-amber-700">{formatInr(r.interestComponent)}</td>
+                    <td className="px-3.5 py-2 text-[#006ef5]">{formatInr(r.principalComponent)}</td>
+                    <td className="px-3.5 py-2 text-[#ff3d00]">{formatInr(r.interestComponent)}</td>
                     <td className="px-3.5 py-2">{formatInr(r.closingBalance)}</td>
                   </tr>
                 ))}
@@ -508,6 +565,6 @@ export function EmiEligibilityWidget({
           </div>
         </div>
       )}
-    </div>
+    </ColorFillCard>
   );
 }

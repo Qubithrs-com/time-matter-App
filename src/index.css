@@ -1,29 +1,44 @@
 @import "tailwindcss";
 
-@theme {
-  --color-obsidian: #07080c;
-  --color-brand-950: #07080c;
-  --color-brand-900: #0e1017;
-  --color-brand-800: #171a24;
-  --color-brand-700: #c89d3c;
-  --color-brand-600: #e5c158;
-  --color-brand-50: #fdf8eb;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --color-gold: #e5c158;
-  --color-gold-dim: #b8922f;
+@theme {
+  /* Shadcn & OriginButton Tokens */
+  --color-background: #ffffff;
+  --color-foreground: #15191e;
+  --color-border: rgba(66, 87, 138, 0.18);
+  --color-card-foreground: #15191e;
+  --color-ring: rgba(0, 110, 245, 0.45);
+
+  /* Brex-Inspired Surface & Signal Palette */
+  --color-obsidian: #000710;
+  --color-brand-950: #000710;
+  --color-brand-900: #020912;
+  --color-brand-800: #101317;
+  --color-brand-700: #ff5900;
+  --color-brand-600: #ff3d00;
+  --color-brand-50: #fff4f0;
+
+  --color-signal: #ff3d00;
+  --color-signal-hover: #ff6b18;
+  --color-signal-active: #ff5900;
+  --color-signal-soft: #ff8b66;
+  --color-focus-blue: #006ef5;
 
   --color-trust-800: #065f46;
   --color-trust-700: #047857;
   --color-trust-600: #10b981;
   --color-trust-50: #ecfdf5;
 
-  --color-surface: #f6f4ef;
+  --color-surface: #f3f3f7;
+  --color-surface-soft: #f8f8f8;
   --color-card: #ffffff;
-  --color-line: #e5e1d8;
-  --color-ink: #111318;
-  --color-muted: #57534e;
+  --color-line: #dfe3ec;
+  --color-ink: #15191e;
+  --color-muted: #60646c;
+  --color-subtle: #777e8b;
 
-  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -31,20 +46,22 @@
   html,
   body {
     overflow-x: clip;
-    background-color: var(--color-surface);
-    color: var(--color-ink);
+    background-color: rgb(10, 10, 10);
+    color: #fcfcfd;
     font-family: var(--font-sans);
+    font-feature-settings: "calt" 0, "cv01" 1, "cv05" 0, "cv10" 1, "liga" 0, "ss01" 0, "ss03" 1, "zero" 0;
+    -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
   }
 
   ::selection {
-    background-color: #e5c158;
-    color: #07080c;
+    background-color: #ff3d00;
+    color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid #e5c158;
+    outline: 2px solid #006ef5;
     outline-offset: 2px;
   }
 
@@ -63,14 +80,72 @@
   }
 }
 
-/* Smoked Glass Surface */
+/* Dark Elevated Glass Surface */
 .tm-glass {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(145deg, rgba(16, 18, 24, 0.78), rgba(10, 10, 12, 0.62));
+  border: 1px solid rgba(255, 255, 255, 0.13);
   backdrop-filter: blur(20px);
 }
 
-/* Cursor Spotlight */
+/* Brex Tile & Card Elevation over GradientBars Canvas */
+.brex-card {
+  background-color: rgba(255, 255, 255, 0.96);
+  color: #15191e;
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.75);
+  transition: box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+}
+
+.brex-card:hover {
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.85);
+  border-color: rgba(255, 61, 0, 0.35);
+}
+
+/* Brex Inline Input Shell */
+.brex-input-shell {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid rgba(66, 87, 138, 0.18);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.brex-input-shell:focus-within {
+  border-color: #006ef5;
+  box-shadow: 0 0 0 1px #006ef5;
+}
+
+.brex-input-shell.invalid {
+  border-color: #d92d20;
+}
+
+.brex-header-shadow {
+  box-shadow: 0 1px 0 rgba(66, 87, 138, 0.15);
+}
+
+/* Brex Animated Arrow Link */
+.brex-arrow-link {
+  color: #ff3d00;
+  transition: color 0.15s ease;
+}
+.brex-arrow-link:hover {
+  color: #ff5900;
+}
+.brex-arrow-link:active {
+  color: #ff8b66;
+}
+.brex-arrow-link .brex-arrow-icon {
+  display: inline-flex;
+  transition: transform 0.125s linear;
+}
+.brex-arrow-link:hover .brex-arrow-icon {
+  transform: translateX(4px);
+}
+
+/* Cursor Spotlight (Subtle Brex Signal Glow) */
 .tm-spotlight::before {
   content: "";
   position: absolute;
@@ -78,7 +153,7 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 240ms ease;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(229, 193, 88, 0.11), transparent 65%);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 61, 0, 0.08), transparent 65%);
 }
 .tm-spotlight:hover::before {
   opacity: 1;
@@ -91,13 +166,13 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 240ms ease;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(229, 193, 88, 0.16), transparent 65%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 61, 0, 0.15), transparent 65%);
 }
 .tm-spotlight-dark:hover::before {
   opacity: 1;
 }
 
-/* Gold Precision Slider */
+/* Signal Precision Slider */
 input[type="range"].tm-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -114,21 +189,22 @@ input[type="range"].tm-slider::-webkit-slider-thumb {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: #e5c158;
-  border: 3px solid #07080c;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: #ff3d00;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 7, 16, 0.28);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
 }
 
 input[type="range"].tm-slider::-webkit-slider-thumb:hover {
   transform: scale(1.14);
+  background: #ff6b18;
 }
 
 input[type="range"].tm-slider::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: #e5c158;
-  border: 3px solid #07080c;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  background: #ff3d00;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 7, 16, 0.28);
 }

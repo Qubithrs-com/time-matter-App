@@ -1,0 +1,35 @@
+@font-face{font-family:Inter;src:url('https://assets.21st.dev/42nd/studio/e04c13e52d2d23cb09f6dd11ec50cb2ce5bd148904bfa851f374b17ec0c518d8/assets/inter.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+
+@font-face{font-family:SourceMetrics;src:local('Arial');size-adjust:106.28%;font-weight:400 700}
+
+.get-started-call-to-action-root {
+  isolation: isolate;
+  position: relative;
+}
+
+@scope (.get-started-call-to-action-root) {
+  /* Restore native browser defaults stripped by Tailwind Preflight */
+  :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; margin: revert; }
+  :where(ol, ul) { list-style: revert; margin: revert; padding: revert; }
+  :where(img, svg, video, canvas) { max-width: revert; }
+  :where(a) { color: revert; text-decoration: revert; }
+  :where(button, input, select, textarea) { font: inherit; color: inherit; }
+
+*{box-sizing:border-box}:scope{margin:0;font-family:Inter,Arial,sans-serif;background:#fff;color:#fcfcfd;}
+.get-started{position:relative;min-height:480px}
+.section-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.section-grid{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:0 72px}
+.copy-column{grid-column:span 3;display:flex;align-items:center;min-height:480px}
+.copy{width:100%}h1{margin:0;width:85%;font-size:48px;font-weight:500;line-height:48px;letter-spacing:-.96px}
+p{margin:16px 0 0;font-size:20px;line-height:24px;font-weight:500;letter-spacing:-.4px}
+.cta{display:flex;align-items:center;justify-content:center;margin-top:24px;width:160px;height:48px;padding:0 20px;background:#ff3d00;color:#fcfcfd;border-radius:10px;text-decoration:none;font-size:14px;font-weight:400;line-height:22px;transition:.5s}
+.cta:hover{background:#ff6b18}.cta:focus-visible{outline:2px solid #ff3d00;outline-offset:2px}
+@media(max-width:767px){.get-started{background:#020912;padding-bottom:300px}.section-grid{padding:48px 24px;display:block}.copy-column{min-height:0;max-width:480px}.section-media{height:300px;top:auto;object-position:right bottom}h1{font-size:36px;line-height:38px;width:100%}p{font-size:18px}}
+/* Match the source's 15px desktop scrollbar gutter in this isolated preview. */
+@media(min-width:768px){main{width:100%}}
+h1{font-variation-settings:"wght" 600}p{font-variation-settings:"wght" 400}.cta{font-variation-settings:"wght" 500;border:1px solid #ff3d00}.cta:focus,.cta:focus-visible{outline:2px solid #ff3d00;outline-offset:2px;background:#ff6b18}.cta:active{background:#ff5900;color:#ff3d00}
+/* The cloud source renders its Inter face with wider, lighter glyph metrics. */
+
+h1,p{font-family:SourceMetrics,Arial,sans-serif;font-weight:400;font-variation-settings:normal}
+.get-started:before{content:"";position:absolute;inset:0 auto 0 0;width:53.965%;background:#020912;z-index:1}.section-grid{z-index:2}
+}
