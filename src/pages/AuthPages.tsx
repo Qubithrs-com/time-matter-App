@@ -221,8 +221,9 @@ export function ApplyPage() {
 
   useEffect(() => {
     fetch("/api/v1/auth/me")
-      .then((r) => r.json())
-      .then((d) => setUser(d.user || null))
+      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((d) => setUser(d?.user || null))
+      .catch(() => setUser(null))
       .finally(() => setChecked(true));
   }, []);
 

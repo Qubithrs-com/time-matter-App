@@ -270,12 +270,13 @@ export function JoinUsPage() {
 
   useEffect(() => {
     fetch("/api/v1/hr/jobs")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : { positions: [] }))
       .then((d) => {
-        const list = d.positions || [];
+        const list = d?.positions || [];
         setPositions(list);
         if (list.length > 0) setSelectedPosId(list[0].id);
-      });
+      })
+      .catch(() => setPositions([]));
   }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {

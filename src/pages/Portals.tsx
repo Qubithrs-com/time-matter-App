@@ -41,6 +41,17 @@ interface Detail {
   availableTransitions: ApplicationStatus[];
 }
 
+async function fetchSessionUser(): Promise<PublicUser | null> {
+  try {
+    const res = await fetch("/api/v1/auth/me");
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data?.user as PublicUser) || null;
+  } catch {
+    return null;
+  }
+}
+
 export function CustomerPortalPage() {
   const navigate = useNavigate();
   const [user, setUser] = useState<PublicUser | null>(null);
@@ -55,13 +66,13 @@ export function CustomerPortalPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const me = await (await fetch("/api/v1/auth/me")).json();
-      if (!me.user) {
+      const currentUser = await fetchSessionUser();
+      if (!currentUser) {
         setUser(null);
         setLoading(false);
         return;
       }
-      setUser(me.user);
+      setUser(currentUser);
       const res = await fetch("/api/v1/applications");
       if (res.ok) {
         const data = await res.json();
@@ -267,13 +278,13 @@ export function EmployeePortalPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const me = await (await fetch("/api/v1/auth/me")).json();
-      if (!me.user || ["CUSTOMER", "HR_ADMIN"].includes(me.user.role)) {
+      const currentUser = await fetchSessionUser();
+      if (!currentUser || ["CUSTOMER", "HR_ADMIN"].includes(currentUser.role)) {
         setUser(null);
         setLoading(false);
         return;
       }
-      setUser(me.user);
+      setUser(currentUser);
       const res = await fetch(`/api/v1/applications?q=${encodeURIComponent(search)}`);
       if (res.ok) setApps((await res.json()).applications || []);
     } finally {
@@ -568,13 +579,13 @@ export function AdminPortalPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const me = await (await fetch("/api/v1/auth/me")).json();
-      if (!me.user || !["SUPER_ADMIN", "AUDITOR", "COMPLIANCE_OFFICER"].includes(me.user.role)) {
+      const currentUser = await fetchSessionUser();
+      if (!currentUser || !["SUPER_ADMIN", "AUDITOR", "COMPLIANCE_OFFICER"].includes(currentUser.role)) {
         setUser(null);
         setLoading(false);
         return;
       }
-      setUser(me.user);
+      setUser(currentUser);
       const res = await fetch("/api/v1/admin/overview");
       if (res.ok) setData(await res.json());
     } finally {
@@ -754,13 +765,13 @@ export function HrDashboardPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const me = await (await fetch("/api/v1/auth/me")).json();
-      if (!me.user || !["HR_ADMIN", "SUPER_ADMIN"].includes(me.user.role)) {
+      const currentUser = await fetchSessionUser();
+      if (!currentUser || !["HR_ADMIN", "SUPER_ADMIN"].includes(currentUser.role)) {
         setUser(null);
         setLoading(false);
         return;
       }
-      setUser(me.user);
+      setUser(currentUser);
       const res = await fetch("/api/v1/hr/applications");
       if (res.ok) setApps((await res.json()).applications || []);
     } finally {
