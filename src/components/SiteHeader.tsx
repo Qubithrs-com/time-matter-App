@@ -1,21 +1,36 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, ChevronDown, ArrowRight, Phone } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { OriginButton } from "@/components/ui/origin-button";
-import { ORIGIN_BTN_DARK_NAV, ORIGIN_BTN_SIGNAL } from "@/lib/button-presets";
+import { ORIGIN_BTN_DARK_GHOST, ORIGIN_BTN_DARK_NAV, ORIGIN_BTN_SIGNAL } from "@/lib/button-presets";
 import { COMPANY_INFO, FINANCIAL_SERVICES, LOAN_PRODUCTS } from "@/lib/loan-products";
 
 export function SiteHeader() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
 
   useEffect(() => {
+    setMenuOpen(false);
+    setProductsOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setProductsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [menuOpen]);
 
@@ -126,7 +141,8 @@ export function SiteHeader() {
           </a>
           <OriginButton
             type="button"
-            aria-label="Toggle navigation menu"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
             className={`h-10 w-10 rounded-lg p-0 ${ORIGIN_BTN_SIGNAL}`}
           >
@@ -135,68 +151,111 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {productsOpen && (
-        <div
-          aria-hidden="true"
-          className="fixed inset-x-0 top-[66px] bottom-0 z-30 hidden bg-black/30 backdrop-blur-[3px] lg:block"
-          onMouseEnter={() => setProductsOpen(false)}
-        />
-      )}
+      {productsOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            aria-hidden="true"
+            className="fixed inset-x-0 top-[67px] bottom-0 z-[90] hidden bg-black/35 backdrop-blur-[3px] lg:block"
+            onMouseEnter={() => setProductsOpen(false)}
+          />,
+          document.body
+        )}
 
-      {menuOpen && (
-        <div className="fixed inset-x-0 top-[66px] bottom-0 z-50 overflow-y-auto bg-[rgb(10,10,10)]/95 px-4 py-6 text-[#fcfcfd] backdrop-blur-xl lg:hidden">
-          <div className="space-y-1 border-b border-white/10 pb-4">
-            {LOAN_PRODUCTS.map((p) => (
+      {menuOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
+            className="fixed inset-0 z-[120] flex flex-col bg-[#0a0b0f]/98 text-[#fcfcfd] backdrop-blur-2xl lg:hidden"
+          >
+            <div className="flex h-[67px] shrink-0 items-center justify-between border-b border-white/10 px-4 sm:px-6">
               <Link
-                key={p.id}
-                to={`/loans/${p.slug}`}
+                to="/"
+                aria-label="Time Matter Digital Finance Pvt Ltd — Home"
+                className="group flex shrink-0 items-center"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[#fcfcfd] active:bg-white/10"
               >
-                <span>{p.name}</span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#8b8d98]" />
+                <BrandLogo variant="header" />
               </Link>
-            ))}
-          </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={COMPANY_INFO.phoneHref}
+                  aria-label="Call Time Matter Digital Finance"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white"
+                >
+                  <Phone className="h-4 w-4" />
+                </a>
+                <OriginButton
+                  type="button"
+                  aria-label="Close navigation menu"
+                  onClick={() => setMenuOpen(false)}
+                  className={`h-10 w-10 rounded-lg p-0 ${ORIGIN_BTN_SIGNAL}`}
+                >
+                  <X className="h-5 w-5" />
+                </OriginButton>
+              </div>
+            </div>
 
-          <div className="grid grid-cols-2 gap-2 border-b border-white/10 py-4">
-            <Link to="/services/insurance" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/5 px-3 py-2.5 text-xs font-medium text-[#fcfcfd]">Insurance</Link>
-            <Link to="/services/credit-cards" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/5 px-3 py-2.5 text-xs font-medium text-[#fcfcfd]">Credit cards</Link>
-            <Link to="/emi-calculator" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/5 px-3 py-2.5 text-xs font-medium text-[#fcfcfd]">EMI calculator</Link>
-            <Link to="/join-us" onClick={() => setMenuOpen(false)} className="rounded-lg bg-white/5 px-3 py-2.5 text-xs font-medium text-[#fcfcfd]">Careers</Link>
-          </div>
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-10">
+              <div className="space-y-1 border-b border-white/10 pb-4">
+                {LOAN_PRODUCTS.map((p) => (
+                  <Link
+                    key={p.id}
+                    to={`/loans/${p.slug}`}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#fcfcfd] transition-colors hover:bg-white/[0.06] active:bg-white/10"
+                  >
+                    <span>{p.name}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#ff6b18]" />
+                  </Link>
+                ))}
+              </div>
 
-          <div className="grid grid-cols-2 gap-2 border-b border-white/10 py-4">
-            <Link to="/portal" onClick={() => setMenuOpen(false)} className="rounded-lg border border-white/15 px-3 py-2.5 text-xs font-medium text-[#fcfcfd]">Customer portal</Link>
-            <Link to="/employee" onClick={() => setMenuOpen(false)} className="rounded-lg border border-white/15 px-3 py-2.5 text-xs font-medium text-[#fcfcfd]">Employee CRM</Link>
-            <Link to="/admin" onClick={() => setMenuOpen(false)} className="rounded-lg border border-white/15 px-3 py-2.5 text-xs font-medium text-[#fcfcfd]">Admin centre</Link>
-            <Link to="/hr" onClick={() => setMenuOpen(false)} className="rounded-lg border border-white/15 px-3 py-2.5 text-xs font-medium text-[#fcfcfd]">HR portal</Link>
-          </div>
+              <div className="grid grid-cols-2 gap-2.5 border-b border-white/10 py-4">
+                <Link to="/services/insurance" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-[#fcfcfd] hover:bg-white/[0.08]">Insurance</Link>
+                <Link to="/services/credit-cards" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-[#fcfcfd] hover:bg-white/[0.08]">Credit cards</Link>
+                <Link to="/emi-calculator" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-[#fcfcfd] hover:bg-white/[0.08]">EMI calculator</Link>
+                <Link to="/eligibility-calculator" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-[#fcfcfd] hover:bg-white/[0.08]">Eligibility</Link>
+                <Link to="/how-it-works" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-[#fcfcfd] hover:bg-white/[0.08]">How it works</Link>
+                <Link to="/join-us" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-[#fcfcfd] hover:bg-white/[0.08]">Careers</Link>
+              </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <OriginButton
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                navigate("/login");
-              }}
-              className={`h-11 rounded-lg px-4 text-sm font-medium ${ORIGIN_BTN_DARK_NAV} [--ic-border:rgba(255,255,255,0.2)] [--ic-card-foreground:#fcfcfd]`}
-            >
-              Sign in
-            </OriginButton>
-            <OriginButton
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                navigate("/apply");
-              }}
-              className={`h-11 rounded-lg px-4 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
-            >
-              Apply online
-            </OriginButton>
-          </div>
-        </div>
-      )}
+              <div className="grid grid-cols-2 gap-2.5 border-b border-white/10 py-4">
+                <Link to="/portal" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-xs font-medium text-[#d1d5db] hover:bg-white/[0.08]">Customer portal</Link>
+                <Link to="/employee" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-xs font-medium text-[#d1d5db] hover:bg-white/[0.08]">Employee CRM</Link>
+                <Link to="/admin" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-xs font-medium text-[#d1d5db] hover:bg-white/[0.08]">Admin centre</Link>
+                <Link to="/hr" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-xs font-medium text-[#d1d5db] hover:bg-white/[0.08]">HR portal</Link>
+              </div>
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <OriginButton
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    navigate("/login");
+                  }}
+                  className={`h-11 rounded-xl px-4 text-sm font-medium ${ORIGIN_BTN_DARK_GHOST}`}
+                >
+                  Sign in
+                </OriginButton>
+                <OriginButton
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    navigate("/apply");
+                  }}
+                  className={`h-11 rounded-xl px-4 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
+                >
+                  Apply online
+                </OriginButton>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </header>
   );
 }
