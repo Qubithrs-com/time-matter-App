@@ -1,5 +1,5 @@
 import { Component, type ReactNode, useEffect } from "react";
-import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Route, Routes, useLocation } from "react-router-dom";
 import { MobileAppShell } from "@/components/MobileAppShell";
 import { GradientBars } from "@/components/ui/gradient-bars-background";
 import { OriginButton } from "@/components/ui/origin-button";
@@ -63,6 +63,18 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   }
 }
 
+function ScrollToTop() {
+  const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [pathname, search]);
+
+  return null;
+}
+
 export function App() {
   useEffect(() => {
     document.getElementById("tm-studio-overrides")?.remove();
@@ -91,6 +103,7 @@ export function App() {
       <div className="relative z-10">
         <AppErrorBoundary>
           <RouterComponent>
+            <ScrollToTop />
             <MobileAppShell>
               <Routes>
               <Route path="/" element={<HomePage />} />
