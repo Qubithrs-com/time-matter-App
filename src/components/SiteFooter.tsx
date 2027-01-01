@@ -6,10 +6,15 @@ import { OriginButton } from "@/components/ui/origin-button";
 import { BrexSwitch } from "@/components/ui/brex-elements";
 import { ORIGIN_BTN_DARK_NAV } from "@/lib/button-presets";
 import { COMPANY_INFO, LOAN_PRODUCTS } from "@/lib/loan-products";
+import { isNativeApp } from "@/lib/platform";
 
 export function SiteFooter() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [analyticsOptOut, setAnalyticsOptOut] = useState(false);
+
+  if (isNativeApp()) {
+    return null;
+  }
 
   return (
     <footer className="border-t border-white/10 bg-[rgba(10,10,10,0.72)] text-[#8b8d98] backdrop-blur-xl">

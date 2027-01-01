@@ -6,6 +6,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { OriginButton } from "@/components/ui/origin-button";
 import { ORIGIN_BTN_DARK_GHOST, ORIGIN_BTN_DARK_NAV, ORIGIN_BTN_SIGNAL } from "@/lib/button-presets";
 import { COMPANY_INFO, FINANCIAL_SERVICES, LOAN_PRODUCTS } from "@/lib/loan-products";
+import { isNativeApp } from "@/lib/platform";
 
 export function SiteHeader() {
   const navigate = useNavigate();
@@ -44,6 +45,10 @@ export function SiteHeader() {
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  if (isNativeApp()) {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[rgba(10,10,10,0.78)] text-[#fcfcfd] backdrop-blur-xl">

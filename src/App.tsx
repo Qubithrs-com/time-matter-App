@@ -1,5 +1,6 @@
 import { Component, type ReactNode, useEffect } from "react";
 import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom";
+import { MobileAppShell } from "@/components/MobileAppShell";
 import { GradientBars } from "@/components/ui/gradient-bars-background";
 import { OriginButton } from "@/components/ui/origin-button";
 import { ORIGIN_BTN_SIGNAL } from "@/lib/button-presets";
@@ -90,7 +91,8 @@ export function App() {
       <div className="relative z-10">
         <AppErrorBoundary>
           <RouterComponent>
-            <Routes>
+            <MobileAppShell>
+              <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/services" element={<ServicesPage />} />
               <Route path="/loans/:slug" element={<LoanProductPage />} />
@@ -114,7 +116,8 @@ export function App() {
               <Route path="/admin" element={<AdminPortalPage />} />
               <Route path="/hr" element={<HrDashboardPage />} />
               <Route path="*" element={<HomePage />} />
-            </Routes>
+              </Routes>
+            </MobileAppShell>
           </RouterComponent>
         </AppErrorBoundary>
       </div>

@@ -46,13 +46,42 @@
   html,
   body {
     overflow-x: clip;
+    overscroll-behavior-y: contain;
     background-color: rgb(10, 10, 10);
     color: #fcfcfd;
     font-family: var(--font-sans);
     font-feature-settings: "calt" 0, "cv01" 1, "cv05" 0, "cv10" 1, "liga" 0, "ss01" 0, "ss03" 1, "zero" 0;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     scroll-behavior: smooth;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  .native-app,
+  .native-app * {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+
+  .native-app input,
+  .native-app textarea,
+  .native-app select,
+  .native-app [contenteditable="true"] {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    -webkit-touch-callout: default !important;
   }
 
   ::selection {
