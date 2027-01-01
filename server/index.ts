@@ -47,6 +47,44 @@ const SESSION_COOKIE = "tm_session";
 app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 
+const ALLOWED_ORIGINS = new Set(
+  [
+    process.env.APP_URL,
+    "http://localhost:3000",
+    "http://localhost",
+    "https://localhost",
+    "capacitor://localhost",
+  ].filter(Boolean) as string[]
+);
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && (ALLOWED_ORIGINS.has(origin) || origin.startsWith("http://localhost:"))) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,PUT,DELETE,OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
+  }
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+  next();
+});
+
+function getSessionCookieOptions(req: express.Request): express.CookieOptions {
+  const origin = req.headers.origin || "";
+  const isCapacitorOrigin = origin === "https://localhost" || origin === "capacitor://localhost";
+  const isProd = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    sameSite: isCapacitorOrigin && isProd ? "none" : "lax",
+    secure: isProd,
+    path: "/",
+    maxAge: 8 * 60 * 60 * 1000,
+  };
+}
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
@@ -115,13 +153,7 @@ app.post("/api/v1/auth/login", (req, res) => {
     role: result.user.role,
     exp: Date.now() + 8 * 60 * 60 * 1000,
   });
-  res.cookie(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 8 * 60 * 60 * 1000,
-  });
+  res.cookie(SESSION_COOKIE, token, getSessionCookieOptions(req));
   return res.json({ user: result.user });
 });
 
@@ -176,12 +208,7 @@ app.post("/api/v1/auth/register", (req, res) => {
     role: result.user.role,
     exp: Date.now() + 8 * 60 * 60 * 1000,
   });
-  res.cookie(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 8 * 60 * 60 * 1000,
-  });
+  res.cookie(SESSION_COOKIE, token, getSessionCookieOptions(req));
   return res.status(201).json({ user: result.user });
 });
 
