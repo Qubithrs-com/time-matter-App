@@ -90,13 +90,13 @@ export function App() {
   const RouterComponent = isGitHubPages ? HashRouter : BrowserRouter;
 
   return (
-    <div className="relative min-h-screen bg-[rgb(10,10,10)] text-[#fcfcfd]">
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[rgb(10,10,10)]">
+    <div className="relative min-h-screen bg-[#1c1d20] text-[#f2f2f3]">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <GradientBars
           numBars={15}
-          gradientFrom="rgb(255, 60, 0)"
+          gradientFrom="rgba(255, 88, 30, 0.72)"
           gradientTo="transparent"
-          animationDuration={2}
+          animationDuration={2.4}
         />
       </div>
 

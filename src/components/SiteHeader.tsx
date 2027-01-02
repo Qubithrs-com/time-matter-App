@@ -51,7 +51,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[rgba(10,10,10,0.78)] text-[#fcfcfd] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#1c1d20]/95 text-[#f2f2f3] backdrop-blur-md">
       <div
         aria-hidden="true"
         className="h-[2px] bg-[#ff3d00] transition-[width] duration-75"

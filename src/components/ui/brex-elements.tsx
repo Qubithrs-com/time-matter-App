@@ -167,11 +167,13 @@ export function BrexUnderlineTabs<T extends string>({
               onClick={() => onChange(item.id)}
               className={cn(
                 "h-8 rounded-lg px-3 text-xs font-medium",
-                dark || true
+                dark
                   ? isSelected
                     ? "[--ic-card:rgba(255,255,255,0.1)] [--ic-card-foreground:#ffffff] [--ic-border:transparent] [--ic-foreground:#ff3d00] [--ic-background:#ffffff]"
                     : "[--ic-card:transparent] [--ic-card-foreground:#b9bbc6] [--ic-border:transparent] [--ic-foreground:rgba(255,255,255,0.12)] [--ic-background:#ffffff]"
-                  : ""
+                  : isSelected
+                    ? "[--ic-card:rgba(255,61,0,0.12)] [--ic-card-foreground:#15191e] [--ic-border:transparent] [--ic-foreground:#ff3d00] [--ic-background:#ffffff]"
+                    : "[--ic-card:transparent] [--ic-card-foreground:#60646c] [--ic-border:transparent] [--ic-foreground:rgba(21,25,30,0.08)] [--ic-background:#ffffff]"
               )}
             >
               {item.label}

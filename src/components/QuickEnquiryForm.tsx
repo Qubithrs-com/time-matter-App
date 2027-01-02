@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OriginButton } from "@/components/ui/origin-button";
 import { ORIGIN_BTN_DARK_GHOST, ORIGIN_BTN_SIGNAL } from "@/lib/button-presets";
+import { safeReadJson } from "@/lib/api";
 import { LOAN_PRODUCTS } from "@/lib/loan-products";
 
 const FROSTED_SELECT_CLASS =
@@ -65,8 +66,8 @@ export function QuickEnquiryForm({
           message: message || `Quick ${serviceType.toLowerCase()} enquiry submitted.`,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Unable to submit enquiry.");
+      const data = await safeReadJson<{ error?: string; enquiry?: { id: string } }>(res);
+      if (!res.ok || !data.enquiry) throw new Error(data.error || "Unable to submit enquiry.");
       setRefId(data.enquiry.id);
       setFullName("");
       setEmail("");

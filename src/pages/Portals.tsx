@@ -19,6 +19,7 @@ import {
   ORIGIN_BTN_SIGNAL,
 } from "@/lib/button-presets";
 import { formatInr } from "@/lib/financial-engine";
+import { apiUrl, safeReadJson } from "@/lib/api";
 import { maskMobileNumber } from "@/lib/security-client";
 import { LOAN_PRODUCTS } from "@/lib/loan-products";
 import { STATUS_LABELS } from "@/lib/workflow";
@@ -102,29 +103,37 @@ export function CustomerPortalPage() {
     if (!file || !selectedId) return;
     setMsg("");
     setErr("");
-    const fd = new FormData();
-    fd.append("applicationId", selectedId);
-    fd.append("documentType", docType);
-    fd.append("file", file);
-    const res = await fetch("/api/v1/documents", { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) setErr(data.error || "Upload failed.");
-    else {
-      setMsg(`Uploaded ${data.document.originalFilename}.`);
-      loadDetail(selectedId);
+    try {
+      const fd = new FormData();
+      fd.append("applicationId", selectedId);
+      fd.append("documentType", docType);
+      fd.append("file", file);
+      const res = await fetch("/api/v1/documents", { method: "POST", body: fd });
+      const data = await safeReadJson<{ error?: string; document?: { originalFilename: string } }>(res);
+      if (!res.ok || !data.document) setErr(data.error || "Upload failed.");
+      else {
+        setMsg(`Uploaded ${data.document.originalFilename}.`);
+        loadDetail(selectedId);
+      }
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Upload failed.");
     }
     e.target.value = "";
   }
 
   async function downloadDoc(id: string) {
-    const res = await fetch(`/api/v1/documents/${id}/token`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "download" }),
-    });
-    const data = await res.json();
-    if (res.ok && data.url) window.open(data.url, "_blank", "noopener,noreferrer");
-    else setErr(data.error || "Download failed.");
+    try {
+      const res = await fetch(`/api/v1/documents/${id}/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "download" }),
+      });
+      const data = await safeReadJson<{ error?: string; url?: string }>(res);
+      if (res.ok && data.url) window.open(apiUrl(data.url), "_blank", "noopener,noreferrer");
+      else setErr(data.error || "Download failed.");
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Download failed.");
+    }
   }
 
   async function logout() {
@@ -160,8 +169,8 @@ export function CustomerPortalPage() {
               </div>
             </ColorFillCard>
 
-            {msg && <div className="rounded-lg border border-emerald-200 bg-trust-50 px-4 py-2 text-sm text-trust-800">{msg}</div>}
-            {err && <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{err}</div>}
+            {msg && <div role="status" className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-2.5 text-sm text-emerald-200">{msg}</div>}
+            {err && <div role="alert" className="rounded-xl border border-rose-500/35 bg-rose-500/15 px-4 py-2.5 text-sm text-rose-200">{err}</div>}
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="space-y-3 lg:col-span-5">
@@ -296,113 +305,150 @@ export function EmployeePortalPage() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (!assistOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAssistOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [assistOpen]);
+
   async function openApp(id: string) {
     setErr("");
-    const res = await fetch(`/api/v1/applications/${id}`);
-    const data = await res.json();
-    if (!res.ok) {
-      setErr(data.error || "Access denied.");
-      return;
+    try {
+      const res = await fetch(`/api/v1/applications/${id}`);
+      const data = await safeReadJson<Detail & { error?: string }>(res);
+      if (!res.ok) {
+        setErr(data.error || "Access denied.");
+        return;
+      }
+      setDetail(data);
+      setNextStatus(data.availableTransitions?.[0] || "");
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Failed to load application.");
     }
-    setDetail(data);
-    setNextStatus(data.availableTransitions?.[0] || "");
   }
 
   async function updateStatus() {
     if (!detail || !nextStatus) return;
-    const res = await fetch(`/api/v1/applications/${detail.application.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "STATUS", status: nextStatus, note }),
-    });
-    const data = await res.json();
-    if (!res.ok) setErr(data.error || "Update failed.");
-    else {
-      setMsg(`Updated status to ${nextStatus}.`);
-      setNote("");
-      openApp(detail.application.id);
-      load();
+    try {
+      const res = await fetch(`/api/v1/applications/${detail.application.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "STATUS", status: nextStatus, note }),
+      });
+      const data = await safeReadJson<{ error?: string }>(res);
+      if (!res.ok) setErr(data.error || "Update failed.");
+      else {
+        setMsg(`Updated status to ${nextStatus}.`);
+        setNote("");
+        openApp(detail.application.id);
+        load();
+      }
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Update failed.");
     }
   }
 
   async function reviewDoc(docId: string, verificationStatus: "APPROVED" | "REJECTED") {
     if (!detail) return;
-    const res = await fetch(`/api/v1/applications/${detail.application.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "REVIEW_DOC", documentId: docId, verificationStatus }),
-    });
-    const data = await res.json();
-    if (!res.ok) setErr(data.error || "Review failed.");
-    else {
-      setMsg(`Document marked ${verificationStatus}.`);
-      openApp(detail.application.id);
+    try {
+      const res = await fetch(`/api/v1/applications/${detail.application.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "REVIEW_DOC", documentId: docId, verificationStatus }),
+      });
+      const data = await safeReadJson<{ error?: string }>(res);
+      if (!res.ok) setErr(data.error || "Review failed.");
+      else {
+        setMsg(`Document marked ${verificationStatus}.`);
+        openApp(detail.application.id);
+      }
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Review failed.");
     }
   }
 
   async function downloadDoc(docId: string) {
-    const res = await fetch(`/api/v1/documents/${docId}/token`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "download" }),
-    });
-    const data = await res.json();
-    if (res.ok && data.url) window.open(data.url, "_blank", "noopener,noreferrer");
-    else setErr(data.error || "Unauthorized.");
+    try {
+      const res = await fetch(`/api/v1/documents/${docId}/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "download" }),
+      });
+      const data = await safeReadJson<{ error?: string; url?: string }>(res);
+      if (res.ok && data.url) window.open(apiUrl(data.url), "_blank", "noopener,noreferrer");
+      else setErr(data.error || "Unauthorized.");
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Download failed.");
+    }
   }
 
   async function sendOtp() {
-    const res = await fetch("/api/v1/auth/otp", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "SEND", mobileNumber: aMobile, purpose: "ASSISTED_CONSENT" }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setChallengeId(data.challengeId);
-      setOtpNotice(data.sandboxNotice);
-      setOtpVerified(false);
-    } else setErr(data.error || "Failed to send OTP.");
+    try {
+      const res = await fetch("/api/v1/auth/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "SEND", mobileNumber: aMobile, purpose: "ASSISTED_CONSENT" }),
+      });
+      const data = await safeReadJson<{ error?: string; challengeId?: string; sandboxNotice?: string }>(res);
+      if (res.ok && data.challengeId) {
+        setChallengeId(data.challengeId);
+        setOtpNotice(data.sandboxNotice || "OTP sent to customer mobile.");
+        setOtpVerified(false);
+      } else setErr(data.error || "Failed to send OTP.");
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Failed to send OTP.");
+    }
   }
 
   async function verifyOtp() {
-    const res = await fetch("/api/v1/auth/otp", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "VERIFY", mobileNumber: aMobile, purpose: "ASSISTED_CONSENT", challengeId, code: otpCode }),
-    });
-    if (res.ok) setOtpVerified(true);
-    else setErr("Invalid OTP code.");
+    try {
+      const res = await fetch("/api/v1/auth/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "VERIFY", mobileNumber: aMobile, purpose: "ASSISTED_CONSENT", challengeId, code: otpCode }),
+      });
+      if (res.ok) setOtpVerified(true);
+      else setErr("Invalid OTP code.");
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "OTP verification failed.");
+    }
   }
 
   async function submitAssisted(e: React.FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/v1/applications", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        loanCategory: aCat,
-        requestedAmountInr: aAmt,
-        requestedTenureMonths: 60,
-        monthlyIncomeInr: aInc,
-        existingEmiInr: 0,
-        employmentType: "SALARIED",
-        consentGranted: true,
-        customerName: aName,
-        customerMobile: aMobile,
-        customerEmail: aEmail,
-        assistedOtpChallengeId: challengeId,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) setErr(data.error || "Failed.");
-    else {
-      setMsg(`Assisted application ${data.application.referenceNumber} created.`);
-      setAssistOpen(false);
-      setOtpVerified(false);
-      setChallengeId("");
-      setOtpCode("");
-      load();
+    try {
+      const res = await fetch("/api/v1/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          loanCategory: aCat,
+          requestedAmountInr: aAmt,
+          requestedTenureMonths: 60,
+          monthlyIncomeInr: aInc,
+          existingEmiInr: 0,
+          employmentType: "SALARIED",
+          consentGranted: true,
+          customerName: aName,
+          customerMobile: aMobile,
+          customerEmail: aEmail,
+          assistedOtpChallengeId: challengeId,
+        }),
+      });
+      const data = await safeReadJson<{ error?: string; application?: { referenceNumber: string } }>(res);
+      if (!res.ok || !data.application) setErr(data.error || "Failed.");
+      else {
+        setMsg(`Assisted application ${data.application.referenceNumber} created.`);
+        setAssistOpen(false);
+        setOtpVerified(false);
+        setChallengeId("");
+        setOtpCode("");
+        load();
+      }
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : "Submission failed.");
     }
   }
 
@@ -444,8 +490,8 @@ export function EmployeePortalPage() {
               </div>
             </ColorFillCard>
 
-            {msg && <div className="rounded-lg border border-emerald-200 bg-trust-50 px-4 py-2 text-sm text-trust-800">{msg}</div>}
-            {err && <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{err}</div>}
+            {msg && <div role="status" className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-2.5 text-sm text-emerald-200">{msg}</div>}
+            {err && <div role="alert" className="rounded-xl border border-rose-500/35 bg-rose-500/15 px-4 py-2.5 text-sm text-rose-200">{err}</div>}
 
             <input placeholder="Search by name, reference, or mobile..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-[#fcfcfd] placeholder:text-[#6d7480] focus:border-[#ff3d00] focus:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-[#ff3d00] sm:max-w-sm" />
 
@@ -826,7 +872,7 @@ export function HrDashboardPage() {
               </div>
             </ColorFillCard>
 
-            {msg && <div className="rounded-lg border border-emerald-200 bg-trust-50 px-4 py-2 text-sm text-trust-800">{msg}</div>}
+            {msg && <div role="status" className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-2.5 text-sm text-emerald-200">{msg}</div>}
 
             {apps.length === 0 ? (
               <ColorFillCard {...CARD_SURFACE_LIGHT} className="p-8 text-center text-sm text-[#8b8d98] cursor-default select-text">
@@ -858,7 +904,7 @@ export function HrDashboardPage() {
                           <td className="px-4 py-3">{a.workExperienceYears}</td>
                           <td className="px-4 py-3">
                             {a.resumeStoredKey ? (
-                              <a href={`/api/v1/hr/resume?id=${a.id}`} className="font-medium text-[#ff6b18] underline">Download</a>
+                              <a href={apiUrl(`/api/v1/hr/resume?id=${encodeURIComponent(a.id)}`)} className="font-medium text-[#ff6b18] underline">Download</a>
                             ) : (
                               <span className="text-[#8b8d98]">None</span>
                             )}

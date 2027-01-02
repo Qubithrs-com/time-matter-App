@@ -7,15 +7,11 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
     <div
       ref={ref}
       className={cn(
-        "relative overflow-hidden rounded-[22px] border border-white/12 bg-[linear-gradient(155deg,rgba(18,20,27,0.92)_0%,rgba(10,11,15,0.88)_100%)] text-[#fcfcfd] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl",
+        "relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#24262b] text-[#f2f2f3]",
         className
       )}
       {...props}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-px bg-[linear-gradient(90deg,transparent,rgba(255,61,0,0.55),transparent)]"
-      />
       {children}
     </div>
   )

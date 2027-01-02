@@ -1,14 +1,17 @@
 import type { FinancialServiceConfig, LoanCategory, LoanProductConfig } from "./types.ts";
 
 export const COMPANY_INFO = {
-  brandName: "Time Matter Digital Finance",
+  brandName: "Time Matter Digital Finance Private Limited",
   shortName: "Time Matter",
+  cin: "U66190MH2024PTC433112",
+  website: "https://www.timematterdigitalfinance.com",
   email: "support@timematterdigitalfinance.com",
   phone: "+91 88985 76593",
   phoneHref: "tel:8898576593",
   officeAddress:
-    "Office 212, Second Floor, E Wing, Kailash Industrial Complex, Parkside, Vikhroli West, Mumbai 400079, India",
-  hours: "Monday to Saturday, 9:30 AM to 6:30 PM IST",
+    "Office 212, Second Floor, E Wing, Kailash Industrial Complex, Parkside, Vikhroli West, Mumbai - 400079, India",
+  processingTime: "24–48 hours",
+  hours: "Contact us by phone or email for desk availability",
 };
 
 export const LOAN_PRODUCTS: LoanProductConfig[] = [

@@ -32,36 +32,36 @@ export function HomePage() {
         {/* HERO OVER GLOBAL GRADIENT BARS */}
         <HeroShowcase />
 
-        {/* EDITORIAL LOAN CATALOG */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="space-y-10">
-            <MotionReveal className="mx-auto max-w-2xl text-center">
-              <h2 className="text-2xl font-semibold tracking-tight text-[#fcfcfd] sm:text-3xl">
-                Seven loan categories, configurable by policy
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#c7cad4] sm:text-base">
-                Every loan type enforces its own eligibility rules, FOIR thresholds, LTV caps, and document checklist.
-              </p>
-              <div className="mt-6 flex justify-center">
-                <OriginButton
-                  type="button"
-                  onClick={() => navigate("/services")}
-                  className={`group h-10 rounded-lg px-4 text-sm font-medium backdrop-blur-md ${ORIGIN_BTN_DARK_GHOST}`}
-                >
-                  Explore full catalog
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </OriginButton>
+        {/* EDITORIAL LOAN CATALOG — STICKY HORIZONTAL SCROLL */}
+        <section className="relative w-full">
+          <AppleCardCarousel
+            showHeader={false}
+            stickyScroll
+            stickyHeader={
+              <div className="mx-auto max-w-2xl text-center">
+                <h2 className="text-2xl font-semibold tracking-tight text-[#fcfcfd] sm:text-3xl">
+                  Seven loan categories, configurable by policy
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#c7cad4] sm:text-base">
+                  Every loan type enforces its own eligibility rules, FOIR thresholds, LTV caps, and document checklist.
+                </p>
+                <div className="mt-5 flex justify-center">
+                  <OriginButton
+                    type="button"
+                    onClick={() => navigate("/services")}
+                    className={`group h-10 rounded-lg px-4 text-sm font-medium backdrop-blur-md ${ORIGIN_BTN_DARK_GHOST}`}
+                  >
+                    Explore full catalog
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </OriginButton>
+                </div>
               </div>
-            </MotionReveal>
-
-            <MotionReveal className="mt-2">
-              <AppleCardCarousel showHeader={false} />
-            </MotionReveal>
-          </div>
+            }
+          />
         </section>
 
-        {/* TRANSLUCENT CALCULATOR STUDIO */}
-        <section id="calculator" className="border-y border-white/10 bg-[rgba(10,10,10,0.45)] py-14 text-white backdrop-blur-[2px] lg:py-20">
+        {/* CALCULATOR STUDIO */}
+        <section id="calculator" className="border-y border-white/[0.08] bg-[#191a1d] py-16 text-white lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <MotionReveal className="mb-8 max-w-2xl">
               <h2 className="text-2xl font-semibold tracking-tight text-[#fcfcfd] sm:text-3xl">
@@ -172,8 +172,8 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* REFERRAL SERVICES GLASS BAND */}
-        <section className="border-y border-white/10 bg-[rgba(10,10,10,0.45)] py-14 text-white backdrop-blur-[2px] lg:py-16">
+        {/* REFERRAL SERVICES */}
+        <section className="border-y border-white/[0.08] bg-[#191a1d] py-16 text-white lg:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-8">
               <h2 className="text-2xl font-semibold tracking-tight text-[#fcfcfd] sm:text-3xl">

@@ -97,10 +97,14 @@ function Carousel({
     onSelect(api);
     api.on("reInit", onSelect);
     api.on("select", onSelect);
+    api.on("scroll", onSelect);
+    api.on("settle", onSelect);
 
     return () => {
       api?.off("select", onSelect);
       api?.off("reInit", onSelect);
+      api?.off("scroll", onSelect);
+      api?.off("settle", onSelect);
     };
   }, [api, onSelect]);
 
@@ -135,7 +139,14 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel();
 
   return (
-    <div ref={carouselRef} className="overflow-hidden" data-slot="carousel-content">
+    <div
+      ref={carouselRef}
+      className={cn(
+        "overflow-hidden select-none",
+        orientation === "horizontal" ? "touch-pan-y cursor-grab active:cursor-grabbing" : "touch-pan-x"
+      )}
+      data-slot="carousel-content"
+    >
       <div
         className={cn(
           "flex",

@@ -13,17 +13,15 @@ import type { LoanCategory } from "@/lib/types";
 const HERO_SCENARIOS: Array<{
   category: LoanCategory;
   label: string;
-  ref: string;
+  tagline: string;
   amount: number;
   rate: number;
   tenure: number;
-  stage: number;
-  stageLabel: string;
 }> = [
-  { category: "PERSONAL", label: "Personal", ref: "TM-2026-10001", amount: 800000, rate: 11.0, tenure: 60, stage: 3, stageLabel: "Documents under review" },
-  { category: "HOME", label: "Home", ref: "TM-2026-10042", amount: 4500000, rate: 8.75, tenure: 240, stage: 4, stageLabel: "Sent to lender" },
-  { category: "BUSINESS", label: "Business", ref: "TM-2026-10078", amount: 1800000, rate: 13.5, tenure: 48, stage: 2, stageLabel: "KYC verification" },
-  { category: "CAR", label: "Car", ref: "TM-2026-10105", amount: 1200000, rate: 9.5, tenure: 60, stage: 5, stageLabel: "Sanctioned" },
+  { category: "PERSONAL", label: "Personal", tagline: "Personal financial needs", amount: 800000, rate: 11.0, tenure: 60 },
+  { category: "HOME", label: "Home", tagline: "Residential property purchase", amount: 4500000, rate: 8.75, tenure: 240 },
+  { category: "BUSINESS", label: "Business", tagline: "Enterprise and growth funding", amount: 1800000, rate: 13.5, tenure: 48 },
+  { category: "CAR", label: "Car", tagline: "Structured vehicle EMIs", amount: 1200000, rate: 9.5, tenure: 60 },
 ];
 
 export function HeroShowcase() {
@@ -86,6 +84,15 @@ export function HeroShowcase() {
       anim.pause();
     };
   }, [scenario.amount, emiData.monthlyEmi]);
+
+  useEffect(() => {
+    if (!walkthroughOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setWalkthroughOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [walkthroughOpen]);
 
   return (
     <section ref={rootRef} className="relative flex min-h-[calc(100dvh-66px)] items-center overflow-hidden border-b border-white/10 bg-transparent text-[#fcfcfd]">
@@ -176,16 +183,12 @@ export function HeroShowcase() {
                   </OriginButton>
                 ))}
               </div>
-              <span className="font-mono text-xs text-[#8b8d98]">{scenario.ref}</span>
+              <span className="font-mono text-xs text-[#a8acb5]">Indicative estimate</span>
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 tabular-nums">
               <ColorFillCard
                 {...CARD_DARK_TO_LIGHT}
-                baseColor="rgba(0, 0, 0, 0.42)"
-                borderColor="rgba(255, 255, 255, 0.1)"
-                duration={750}
-                lift={-2}
                 className="rounded-xl p-4"
               >
                 <div className="text-xs opacity-75">Illustrative principal</div>
@@ -194,39 +197,25 @@ export function HeroShowcase() {
               </ColorFillCard>
 
               <ColorFillCard
-                baseColor="rgba(255, 61, 0, 0.16)"
-                fillColor="#ff3d00"
-                textColor="#ff8b66"
+                baseColor="rgba(255, 61, 0, 0.12)"
+                fillColor="rgba(255, 61, 0, 0.18)"
+                textColor="#f2f2f3"
                 fillTextColor="#ffffff"
-                borderColor="rgba(255, 61, 0, 0.4)"
-                fillBorderColor="#ff3d00"
-                duration={750}
-                lift={-2}
-                origin="bottom-left"
+                borderColor="rgba(255, 61, 0, 0.32)"
+                fillBorderColor="rgba(255, 61, 0, 0.5)"
+                duration={160}
+                lift={0}
                 className="rounded-xl p-4"
               >
-                <div className="text-xs font-medium opacity-90">Estimated monthly EMI</div>
+                <div className="text-xs font-medium text-[#ff8b66]">Estimated monthly EMI</div>
                 <div className="mt-1 text-2xl font-semibold sm:text-3xl">{formatInr(displayEmi)}</div>
-                <div className="mt-1 text-xs opacity-85">{scenario.stageLabel}</div>
+                <div className="mt-1 text-xs opacity-80">{scenario.tagline}</div>
               </ColorFillCard>
             </div>
 
-            <div className="mt-6 space-y-2.5">
-              <div className="flex justify-between text-[11px] font-medium text-[#b9bbc6]">
-                {["Submitted", "KYC", "Review", "Lender", "Disbursed"].map((step, i) => (
-                  <span key={step} className={i + 1 <= scenario.stage ? "text-emerald-400" : ""}>{step}</span>
-                ))}
-              </div>
-              <div className="grid grid-cols-5 gap-1.5">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <div
-                    key={n}
-                    className={`h-1.5 rounded-full transition-colors duration-300 ${
-                      n <= scenario.stage ? "bg-emerald-400" : "bg-white/15"
-                    }`}
-                  />
-                ))}
-              </div>
+            <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-4 text-xs text-[#a8acb5]">
+              <span>Listed loan processing</span>
+              <span className="font-mono text-[#f2f2f3]">24–48 hours</span>
             </div>
 
             <div className="mt-6 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-4 text-xs">

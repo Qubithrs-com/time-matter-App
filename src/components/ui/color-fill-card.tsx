@@ -42,20 +42,20 @@ export const ColorFillCard: React.FC<ColorFillCardProps> = ({
   title,
   description,
   icon,
-  baseColor = "linear-gradient(155deg, rgba(18, 20, 27, 0.92) 0%, rgba(10, 11, 15, 0.88) 100%)",
-  fillColor = "radial-gradient(120% 90% at 50% 100%, rgba(255, 61, 0, 0.14) 0%, rgba(18, 20, 27, 0.96) 75%)",
-  textColor = "#fcfcfd",
-  fillTextColor = "#fcfcfd",
-  secondaryTextColor = "#8b8d98",
-  fillSecondaryTextColor = "#d1d5db",
-  borderColor = "rgba(255, 255, 255, 0.12)",
-  fillBorderColor = "rgba(255, 61, 0, 0.45)",
+  baseColor = "#24262b",
+  fillColor = "#2a2d33",
+  textColor = "#f2f2f3",
+  fillTextColor = "#f2f2f3",
+  secondaryTextColor = "#a8acb5",
+  fillSecondaryTextColor = "#c5c8d0",
+  borderColor = "rgba(255, 255, 255, 0.09)",
+  fillBorderColor = "rgba(255, 255, 255, 0.18)",
   glowColor = "transparent",
   glow = false,
-  duration = 2200,
+  duration = 160,
   easing = "cubic-bezier(0.22, 1, 0.36, 1)",
-  origin = "bottom-left",
-  lift = -4,
+  origin = "center",
+  lift = 0,
   trigger = "hover",
   isFilled: controlledFilled,
   onFillChange,
@@ -151,41 +151,18 @@ export const ColorFillCard: React.FC<ColorFillCardProps> = ({
       role={role ?? (trigger === "click" ? "button" : "region")}
       aria-pressed={trigger === "click" ? isFilled : undefined}
       className={cn(
-        "relative box-border overflow-hidden rounded-[22px] p-7 cursor-pointer outline-none select-none isolate backdrop-blur-2xl transition-all duration-500",
+        "relative box-border overflow-hidden rounded-2xl p-6 cursor-pointer outline-none transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
         className
       )}
       style={{
-        background: baseColor,
+        background: isFilled ? fillColor : baseColor,
         borderWidth: "1px",
         borderStyle: "solid",
         borderColor: isFilled ? fillBorderColor : borderColor,
-        transform: isFilled ? `translateY(${lift}px)` : "translateY(0)",
-        boxShadow:
-          isFilled && glow
-            ? `0 28px 80px -24px rgba(0, 0, 0, 0.92), 0 0 28px -6px ${glowColor}, inset 0 1px 0 rgba(255, 255, 255, 0.12)`
-            : "0 28px 80px -24px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
         ...style,
       }}
       {...restProps}
     >
-      {/* Signature top signal shimmer matching the Sign In card */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-px bg-[linear-gradient(90deg,transparent,rgba(255,61,0,0.55),transparent)]"
-      />
-      {/* Radial flood overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 z-[1] rounded-[inherit] will-change-[clip-path]"
-        style={{
-          background: fillColor,
-          clipPath: isFilled
-            ? `circle(142% at ${currentOriginStr})`
-            : `circle(0% at ${currentOriginStr})`,
-          transition: `clip-path ${duration}ms ${easing}`,
-        }}
-        aria-hidden="true"
-      />
-
       {/* Card Content */}
       <div
         className="relative z-[2] flex h-full flex-col"

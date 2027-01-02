@@ -19,8 +19,7 @@ export function ServicesPage() {
     <div className="flex min-h-screen flex-col bg-transparent text-[#fcfcfd]">
       <SiteHeader />
       <main className="min-h-[calc(100dvh-66px)] flex-1">
-        <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs sm:py-16">
-          <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#ff3d00]/12 blur-3xl" />
+        <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#191a1d] py-12 text-white sm:py-16">
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl lg:text-5xl">
               Financial products and services
@@ -123,8 +122,7 @@ export function LoanProductPage() {
     <div className="flex min-h-screen flex-col bg-transparent text-[#fcfcfd]">
       <SiteHeader />
       <main className="min-h-[calc(100dvh-66px)] flex-1">
-        <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs sm:py-16">
-          <div className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-[#ff3d00]/12 blur-3xl" />
+        <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#191a1d] py-12 text-white sm:py-16">
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl lg:text-5xl">{product.name}</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#b9bbc6] sm:text-base">{product.description}</p>
@@ -210,8 +208,7 @@ export function ServiceEnquiryPage({ slug }: { slug: "insurance" | "credit-cards
     <div className="flex min-h-screen flex-col bg-transparent text-[#fcfcfd]">
       <SiteHeader />
       <main className="min-h-[calc(100dvh-66px)] flex-1">
-        <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs">
-          <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#ff3d00]/12 blur-3xl" />
+        <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#191a1d] py-12 text-white">
           <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">{svc.name}</h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#b9bbc6]">{svc.description}</p>
@@ -244,8 +241,7 @@ export function CalculatorPage({ mode }: { mode: "EMI" | "ELIGIBILITY" }) {
     <div className="flex min-h-screen flex-col bg-transparent text-[#fcfcfd]">
       <SiteHeader />
       <main className="min-h-[calc(100dvh-66px)] flex-1">
-        <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs">
-          <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#ff3d00]/12 blur-3xl" />
+        <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#191a1d] py-12 text-white">
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">
               {mode === "EMI" ? "EMI calculator" : "Loan eligibility calculator"}

@@ -44,6 +44,7 @@ export function EmiEligibilityWidget({
   const [tenureMonths, setTenureMonths] = useState(defaultCategory === "HOME" ? 240 : 60);
   const [processingFeePct, setProcessingFeePct] = useState(1);
   const [showSchedule, setShowSchedule] = useState(false);
+  const [showAllMonths, setShowAllMonths] = useState(false);
 
   const [monthlyIncome, setMonthlyIncome] = useState(85000);
   const [existingEmis, setExistingEmis] = useState(10000);
@@ -133,6 +134,7 @@ export function EmiEligibilityWidget({
       {/* Mode Switch Header (Underline Tabs + Category Pills) */}
       <div className="flex flex-col gap-3 border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <BrexUnderlineTabs
+          dark
           active={tab}
           onChange={setTab}
           items={[
@@ -203,6 +205,7 @@ export function EmiEligibilityWidget({
                 </div>
                 <input
                   type="range"
+                  aria-label="Loan amount"
                   className="tm-slider"
                   style={{
                     background: `linear-gradient(to right, #ff3d00 ${principalFill}%, rgba(255,255,255,0.16) ${principalFill}%)`,
@@ -228,6 +231,7 @@ export function EmiEligibilityWidget({
                 </div>
                 <input
                   type="range"
+                  aria-label="Annual interest rate percentage"
                   className="tm-slider"
                   style={{
                     background: `linear-gradient(to right, #ff3d00 ${rateFill}%, rgba(255,255,255,0.16) ${rateFill}%)`,
@@ -253,6 +257,7 @@ export function EmiEligibilityWidget({
                 </div>
                 <input
                   type="range"
+                  aria-label="Loan tenure in months"
                   className="tm-slider"
                   style={{
                     background: `linear-gradient(to right, #ff3d00 ${tenureFill}%, rgba(255,255,255,0.16) ${tenureFill}%)`,
@@ -270,6 +275,7 @@ export function EmiEligibilityWidget({
                 <div className="flex items-center gap-3">
                   <input
                     type="range"
+                    aria-label="Processing fee percentage"
                     className="tm-slider w-28 sm:w-36"
                     style={{
                       background: `linear-gradient(to right, #ff3d00 ${(processingFeePct / 4) * 100}%, rgba(255,255,255,0.16) ${(processingFeePct / 4) * 100}%)`,
@@ -539,7 +545,33 @@ export function EmiEligibilityWidget({
 
       {showSchedule && tab === "EMI" && emiResult && (
         <div className="border-t border-white/10 bg-black/20 p-4 sm:p-6">
-          <div className="max-h-64 overflow-x-auto rounded-xl border border-white/12">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#8b8d98]">
+            <span>
+              Showing{" "}
+              <strong className="text-[#fcfcfd]">
+                {showAllMonths
+                  ? emiResult.amortizationSchedule.length
+                  : Math.min(24, emiResult.amortizationSchedule.length)}
+              </strong>{" "}
+              of{" "}
+              <strong className="text-[#fcfcfd]">
+                {emiResult.amortizationSchedule.length}
+              </strong>{" "}
+              months
+            </span>
+            {emiResult.amortizationSchedule.length > 24 && (
+              <OriginButton
+                type="button"
+                onClick={() => setShowAllMonths((v) => !v)}
+                className="h-7 rounded-md px-3 text-xs font-medium [--ic-card:rgba(255,255,255,0.06)] [--ic-card-foreground:#fcfcfd] [--ic-border:rgba(255,255,255,0.14)] [--ic-foreground:#ff6b18] [--ic-background:#ffffff]"
+              >
+                {showAllMonths
+                  ? "Show first 24 months"
+                  : `Show all ${emiResult.amortizationSchedule.length} months`}
+              </OriginButton>
+            )}
+          </div>
+          <div className="max-h-72 overflow-x-auto rounded-xl border border-white/12">
             <table className="w-full min-w-[520px] text-left text-xs tabular-nums">
               <thead className="sticky top-0 bg-[#141720] text-[#fcfcfd]">
                 <tr>
@@ -552,7 +584,10 @@ export function EmiEligibilityWidget({
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10 text-[#d1d5db]">
-                {emiResult.amortizationSchedule.slice(0, 24).map((r) => (
+                {(showAllMonths
+                  ? emiResult.amortizationSchedule
+                  : emiResult.amortizationSchedule.slice(0, 24)
+                ).map((r) => (
                   <tr key={r.month} className="hover:bg-white/[0.04]">
                     <td className="px-3.5 py-2 font-medium text-[#fcfcfd]">{r.month}</td>
                     <td className="px-3.5 py-2">{formatInr(r.openingBalance)}</td>

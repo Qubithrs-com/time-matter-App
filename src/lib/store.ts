@@ -466,9 +466,18 @@ export function readDb(): DatabaseSchema {
 
 export function writeDb(data: DatabaseSchema): void {
   ensureDirectories();
-  const tempPath = `${DB_FILE}.${process.pid}.${Date.now()}.tmp`;
-  fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), "utf8");
-  fs.renameSync(tempPath, DB_FILE);
+  const tempPath = `${DB_FILE}.${process.pid}.${Date.now()}.${crypto.randomInt(1000, 9999)}.tmp`;
+  try {
+    fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), "utf8");
+    fs.renameSync(tempPath, DB_FILE);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+    } catch {
+      // Ignore cleanup failure for temp file.
+    }
+    throw err;
+  }
 }
 
 export function mutateDb<T>(fn: (db: DatabaseSchema) => T): T {

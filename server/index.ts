@@ -43,9 +43,54 @@ import type { ApplicationStatus, PublicUser } from "../src/lib/types.ts";
 const app = express();
 const PORT = Number(process.env.API_PORT || 4000);
 const SESSION_COOKIE = "tm_session";
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const MAX_FAILED_LOGINS = 5;
+const LOCKOUT_MS = 15 * 60 * 1000;
 
+const ALLOWED_DOC_MIMES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const ALLOWED_DOC_EXTS = new Set([".pdf", ".jpg", ".jpeg", ".png", ".webp"]);
+
+const ALLOWED_RESUME_MIMES = new Set([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
+const ALLOWED_RESUME_EXTS = new Set([".pdf", ".doc", ".docx"]);
+
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function rateLimit(maxRequests: number, windowMs: number): express.RequestHandler {
+  return (req, res, next) => {
+    const key = `${req.path}:${req.ip || req.socket.remoteAddress || "unknown"}`;
+    const now = Date.now();
+    const bucket = rateBuckets.get(key);
+    if (!bucket || now > bucket.resetAt) {
+      rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+    if (bucket.count >= maxRequests) {
+      return res.status(429).json({ error: "Too many requests. Please try again later." });
+    }
+    bucket.count += 1;
+    return next();
+  };
+}
+
+app.disable("x-powered-by");
 app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
+
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
 
 const ALLOWED_ORIGINS = new Set(
   [
@@ -59,7 +104,8 @@ const ALLOWED_ORIGINS = new Set(
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && (ALLOWED_ORIGINS.has(origin) || origin.startsWith("http://localhost:"))) {
+  const isLocalDevOrigin = !IS_PRODUCTION && Boolean(origin?.startsWith("http://localhost:"));
+  if (origin && (ALLOWED_ORIGINS.has(origin) || isLocalDevOrigin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Credentials", "true");
@@ -75,19 +121,41 @@ app.use((req, res, next) => {
 function getSessionCookieOptions(req: express.Request): express.CookieOptions {
   const origin = req.headers.origin || "";
   const isCapacitorOrigin = origin === "https://localhost" || origin === "capacitor://localhost";
-  const isProd = process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    sameSite: isCapacitorOrigin && isProd ? "none" : "lax",
-    secure: isProd,
+    sameSite: isCapacitorOrigin && IS_PRODUCTION ? "none" : "lax",
+    secure: IS_PRODUCTION,
     path: "/",
     maxAge: 8 * 60 * 60 * 1000,
   };
 }
 
-const upload = multer({
+const uploadDocument = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!ALLOWED_DOC_MIMES.has(file.mimetype) || !ALLOWED_DOC_EXTS.has(ext)) {
+      return cb(new Error("Only PDF, JPG, PNG, and WebP files are allowed."));
+    }
+    cb(null, true);
+  },
+});
+
+const uploadResume = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!ALLOWED_RESUME_MIMES.has(file.mimetype) || !ALLOWED_RESUME_EXTS.has(ext)) {
+      return cb(new Error("Only PDF, DOC, and DOCX resume files (max 5 MB) are allowed."));
+    }
+    cb(null, true);
+  },
+});
+
+app.get("/api/v1/health", (_req, res) => {
+  return res.json({ status: "ok", mode: IS_PRODUCTION ? "production" : "development" });
 });
 
 function getAuthUser(req: express.Request): PublicUser | null {
@@ -102,7 +170,7 @@ function getAuthUser(req: express.Request): PublicUser | null {
 // ---------------------------------------------------------------------------
 // Auth & OTP
 // ---------------------------------------------------------------------------
-app.post("/api/v1/auth/login", (req, res) => {
+app.post("/api/v1/auth/login", rateLimit(20, 15 * 60 * 1000), (req, res) => {
   const parsed = z.object({ email: z.string().email(), password: z.string().min(6) }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Enter a valid email and password." });
 
@@ -118,8 +186,27 @@ app.post("/api/v1/auth/login", (req, res) => {
       });
       return { error: "Invalid email or password.", status: 401 as const };
     }
+    if (user.lockedUntil && new Date(user.lockedUntil).getTime() > Date.now()) {
+      appendAuditLog(db, {
+        actorUserId: user.id,
+        actorName: user.fullName,
+        actorRole: user.role,
+        action: "AUTH_LOGIN_LOCKED",
+        resourceType: "USER",
+        resourceId: user.id,
+        outcome: "DENIED",
+        summary: "Login attempted while account is temporarily locked.",
+      });
+      return {
+        error: "Account temporarily locked due to repeated failed attempts. Try again in 15 minutes.",
+        status: 423 as const,
+      };
+    }
     if (!verifyPassword(parsed.data.password, user.passwordHash)) {
       user.failedLoginCount += 1;
+      if (user.failedLoginCount >= MAX_FAILED_LOGINS) {
+        user.lockedUntil = new Date(Date.now() + LOCKOUT_MS).toISOString();
+      }
       appendAuditLog(db, {
         actorUserId: user.id,
         actorName: user.fullName,
@@ -128,11 +215,15 @@ app.post("/api/v1/auth/login", (req, res) => {
         resourceType: "USER",
         resourceId: user.id,
         outcome: "FAILURE",
-        summary: "Incorrect password provided.",
+        summary:
+          user.failedLoginCount >= MAX_FAILED_LOGINS
+            ? "Account locked after repeated failed logins."
+            : "Incorrect password provided.",
       });
       return { error: "Invalid email or password.", status: 401 as const };
     }
     user.failedLoginCount = 0;
+    user.lockedUntil = null;
     appendAuditLog(db, {
       actorUserId: user.id,
       actorName: user.fullName,
@@ -157,7 +248,7 @@ app.post("/api/v1/auth/login", (req, res) => {
   return res.json({ user: result.user });
 });
 
-app.post("/api/v1/auth/register", (req, res) => {
+app.post("/api/v1/auth/register", rateLimit(15, 15 * 60 * 1000), (req, res) => {
   const schema = z.object({
     fullName: z.string().min(2).max(120),
     email: z.string().email(),
@@ -221,7 +312,7 @@ app.get("/api/v1/auth/me", (req, res) => {
   return res.json({ user: getAuthUser(req) });
 });
 
-app.post("/api/v1/auth/otp", (req, res) => {
+app.post("/api/v1/auth/otp", rateLimit(15, 15 * 60 * 1000), (req, res) => {
   const schema = z.object({
     action: z.enum(["SEND", "VERIFY"]),
     mobileNumber: z.string().regex(/^[6-9]\d{9}$/),
@@ -242,7 +333,7 @@ app.post("/api/v1/auth/otp", (req, res) => {
         mobileNumber: parsed.data.mobileNumber,
         purpose: parsed.data.purpose,
         codeHash: hashOtp(code),
-        sandboxPreviewCode: code,
+        sandboxPreviewCode: IS_PRODUCTION ? "" : code,
         expiresAt,
         attempts: 0,
       });
@@ -250,7 +341,11 @@ app.post("/api/v1/auth/otp", (req, res) => {
     return res.json({
       challengeId,
       expiresAt,
-      sandboxNotice: `Sandbox OTP generated (${code}). Never expose OTPs in production.`,
+      ...(IS_PRODUCTION
+        ? {}
+        : {
+            sandboxNotice: `Sandbox OTP generated (${code}). Never expose OTPs in production.`,
+          }),
     });
   }
 
@@ -274,7 +369,7 @@ app.post("/api/v1/auth/otp", (req, res) => {
 // ---------------------------------------------------------------------------
 // Public Enquiry, Grievance & Financial Engine
 // ---------------------------------------------------------------------------
-app.post("/api/v1/public/enquiry", (req, res) => {
+app.post("/api/v1/public/enquiry", rateLimit(20, 15 * 60 * 1000), (req, res) => {
   const schema = z.object({
     serviceType: z.enum(["LOAN_QUICK_LEAD", "INSURANCE", "CREDIT_CARD", "GENERAL"]).default("GENERAL"),
     fullName: z.string().min(2).max(120),
@@ -306,7 +401,7 @@ app.post("/api/v1/public/enquiry", (req, res) => {
   return res.status(201).json({ enquiry });
 });
 
-app.post("/api/v1/public/grievance", (req, res) => {
+app.post("/api/v1/public/grievance", rateLimit(10, 15 * 60 * 1000), (req, res) => {
   const schema = z.object({
     contactName: z.string().min(2),
     contactEmail: z.string().email(),
@@ -397,6 +492,9 @@ app.post("/api/v1/applications", (req, res) => {
 
   const input = parsed.data;
   const isAssisted = isEmployeeRole(user.role);
+  if (!isAssisted && !input.saveAsDraft && !input.consentGranted) {
+    return res.status(400).json({ error: "Explicit processing consent is required to submit." });
+  }
   const product = getLoanProductByCategory(input.loanCategory);
   if (!product) return res.status(400).json({ error: "Loan product unavailable." });
 
@@ -581,7 +679,7 @@ app.patch("/api/v1/applications/:id", (req, res) => {
 // ---------------------------------------------------------------------------
 // Documents (Private Vault + 60s Signed Tokens)
 // ---------------------------------------------------------------------------
-app.post("/api/v1/documents", upload.single("file"), (req, res) => {
+app.post("/api/v1/documents", uploadDocument.single("file"), (req, res) => {
   const user = getAuthUser(req);
   if (!user) return res.status(401).json({ error: "Authentication required." });
   const file = req.file;
@@ -643,6 +741,16 @@ app.get("/api/v1/documents/file", (req, res) => {
   if (!doc) return res.status(404).json({ error: "Not found." });
   const fullPath = path.join(VAULT_DIR, `${doc.id}_${doc.originalFilename}`);
   if (!fs.existsSync(fullPath)) return res.status(404).json({ error: "Unavailable." });
+  mutateDb((db) => {
+    appendAuditLog(db, {
+      actorUserId: verified.userId,
+      action: verified.action === "download" ? "DOCUMENT_DOWNLOADED" : "DOCUMENT_PREVIEWED",
+      resourceType: "DOCUMENT",
+      resourceId: doc.id,
+      outcome: "SUCCESS",
+      summary: `${doc.documentType} accessed via signed token.`,
+    });
+  });
   res.setHeader("Content-Type", doc.mimeType);
   res.setHeader("Content-Disposition", `${verified.action === "download" ? "attachment" : "inline"}; filename="${doc.originalFilename}"`);
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -684,7 +792,7 @@ app.get("/api/v1/hr/applications", (req, res) => {
   return res.json({ applications: readDb().recruitmentApplications });
 });
 
-app.post("/api/v1/hr/applications", upload.single("resume"), (req, res) => {
+app.post("/api/v1/hr/applications", rateLimit(15, 15 * 60 * 1000), uploadResume.single("resume"), (req, res) => {
   const positionId = String(req.body.positionId || "");
   const fullName = String(req.body.fullName || "").trim();
   const mobileNumber = String(req.body.mobileNumber || "").trim();
@@ -759,9 +867,40 @@ app.get("/api/v1/hr/resume", (req, res) => {
   }
   const fullPath = path.join(HR_VAULT_DIR, appRecord.resumeStoredKey);
   if (!fs.existsSync(fullPath)) return res.status(404).json({ error: "Unavailable." });
+  mutateDb((db) => {
+    appendAuditLog(db, {
+      actorUserId: user.id,
+      actorName: user.fullName,
+      actorRole: user.role,
+      action: "HR_RESUME_DOWNLOADED",
+      resourceType: "HR_APPLICATION",
+      resourceId: appRecord.applicationCode,
+      outcome: "SUCCESS",
+      summary: `Resume downloaded for ${appRecord.applicationCode}.`,
+    });
+  });
   res.setHeader("Content-Type", appRecord.resumeMimeType || "application/pdf");
   res.setHeader("Content-Disposition", `attachment; filename="${appRecord.resumeFilename}"`);
+  res.setHeader("X-Content-Type-Options", "nosniff");
   return res.send(fs.readFileSync(fullPath));
+});
+
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "File exceeds maximum allowed size."
+        : `Upload error: ${err.message}`;
+    return res.status(400).json({ error: message });
+  }
+  if (err instanceof Error && err.message.includes("Only PDF")) {
+    return res.status(400).json({ error: err.message });
+  }
+  if (err instanceof SyntaxError) {
+    return res.status(400).json({ error: "Malformed JSON request body." });
+  }
+  console.error("[Time Matter API] Unhandled error:", err);
+  return res.status(500).json({ error: "Internal server error." });
 });
 
 app.listen(PORT, () => {

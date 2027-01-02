@@ -1,10 +1,25 @@
 import crypto from "node:crypto";
 import type { UserRole } from "./types.ts";
 
-const SESSION_SECRET =
-  process.env.SESSION_SECRET || "tm_sandbox_dev_session_secret_change_in_prod_64hex";
-const DOCUMENT_SECRET =
-  process.env.DOCUMENT_TOKEN_SECRET || "tm_sandbox_dev_doc_secret_change_in_prod_64hex";
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+
+function resolveSecret(envKey: string, devFallback: string): string {
+  const value = process.env[envKey]?.trim();
+  if (value && value.length >= 32) return value;
+  if (IS_PRODUCTION) {
+    throw new Error(`[Security] ${envKey} must be set to at least 32 characters in production.`);
+  }
+  return value || devFallback;
+}
+
+const SESSION_SECRET = resolveSecret(
+  "SESSION_SECRET",
+  "tm_sandbox_dev_session_secret_change_in_prod_64hex"
+);
+const DOCUMENT_SECRET = resolveSecret(
+  "DOCUMENT_TOKEN_SECRET",
+  "tm_sandbox_dev_doc_secret_change_in_prod_64hex"
+);
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");

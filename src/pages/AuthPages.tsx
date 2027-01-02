@@ -16,8 +16,12 @@ import {
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LOAN_PRODUCTS } from "@/lib/loan-products";
+import { safeReadJson } from "@/lib/api";
 import { estimateEligibility, formatInr } from "@/lib/financial-engine";
 import type { LoanCategory, PublicUser } from "@/lib/types";
+
+const SHOW_SANDBOX_LOGINS =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_SANDBOX_LOGIN === "true";
 
 const SANDBOX_ROLES = [
   { label: "Customer", email: "customer@timematter.local", dest: "Customer portal" },
@@ -46,9 +50,9 @@ export function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: targetEmail, password: targetPassword }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Login failed.");
-      const role = data.user.role as string;
+      const data = await safeReadJson<{ error?: string; user?: PublicUser }>(res);
+      if (!res.ok || !data.user) throw new Error(data.error || "Login failed.");
+      const role = data.user.role;
       if (role === "CUSTOMER") navigate("/portal");
       else if (role === "HR_ADMIN") navigate("/hr");
       else if (role === "SUPER_ADMIN" || role === "AUDITOR") navigate("/admin");
@@ -64,8 +68,7 @@ export function LoginPage() {
     <div className="flex min-h-screen flex-col bg-transparent text-[#fcfcfd]">
       <SiteHeader />
       <main className="min-h-[calc(100dvh-66px)] flex-1">
-        <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-10 text-white backdrop-blur-xs">
-          <div className="pointer-events-none absolute -top-20 right-0 h-64 w-64 rounded-full bg-[#ff3d00]/12 blur-3xl" />
+        <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#191a1d] py-10 text-white">
           <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <h1 className="text-2xl font-semibold tracking-tight text-[#fcfcfd] sm:text-3xl">Sign in to Time Matter</h1>
             <p className="mt-1 text-sm text-[#8b8d98]">Access your Customer, Employee CRM, HR, or Administrator account.</p>
@@ -73,7 +76,7 @@ export function LoginPage() {
         </section>
 
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-6">
+          <div className={SHOW_SANDBOX_LOGINS ? "lg:col-span-6" : "mx-auto w-full max-w-md lg:col-span-12"}>
             <AuthForm
               title="Sign in with email"
               description="Access your Customer, Employee CRM, HR, or Administrator account."
@@ -90,38 +93,40 @@ export function LoginPage() {
             />
           </div>
 
-          <ColorFillCard
-            {...CARD_DARK_GLASS}
-            className="rounded-[22px] p-6 sm:p-7 cursor-default select-text lg:col-span-6"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#ff6b18]">Sandbox accounts (non-production)</h2>
-              <span className="rounded border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-[#8b8d98]">RBAC DEMO</span>
-            </div>
-            <p className="mt-1.5 text-xs text-[#8b8d98]">
-              Select a role to prefill credentials. Default password:{" "}
-              <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[#ff6b18]">TimeMatter@2026</code>
-            </p>
-            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {SANDBOX_ROLES.map((r) => (
-                <OriginButton
-                  key={r.email}
-                  type="button"
-                  onClick={() => {
-                    setEmail(r.email);
-                    setPassword("TimeMatter@2026");
-                    setError("");
-                  }}
-                  className={`rounded-lg px-3 py-2.5 ${ORIGIN_BTN_BLOCK_CARD} ${ORIGIN_BTN_DARK_GHOST}`}
-                >
-                  <div className="w-full text-left">
-                    <div className="text-sm font-medium">{r.label}</div>
-                    <div className="text-xs opacity-70">{r.dest}</div>
-                  </div>
-                </OriginButton>
-              ))}
-            </div>
-          </ColorFillCard>
+          {SHOW_SANDBOX_LOGINS && (
+            <ColorFillCard
+              {...CARD_DARK_GLASS}
+              className="rounded-[22px] p-6 sm:p-7 cursor-default select-text lg:col-span-6"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-[#ff6b18]">Sandbox accounts (non-production)</h2>
+                <span className="rounded border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-[#8b8d98]">RBAC DEMO</span>
+              </div>
+              <p className="mt-1.5 text-xs text-[#8b8d98]">
+                Select a role to prefill credentials. Default password:{" "}
+                <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[#ff6b18]">TimeMatter@2026</code>
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {SANDBOX_ROLES.map((r) => (
+                  <OriginButton
+                    key={r.email}
+                    type="button"
+                    onClick={() => {
+                      setEmail(r.email);
+                      setPassword("TimeMatter@2026");
+                      setError("");
+                    }}
+                    className={`rounded-lg px-3 py-2.5 ${ORIGIN_BTN_BLOCK_CARD} ${ORIGIN_BTN_DARK_GHOST}`}
+                  >
+                    <div className="w-full text-left">
+                      <div className="text-sm font-medium">{r.label}</div>
+                      <div className="text-xs opacity-70">{r.dest}</div>
+                    </div>
+                  </OriginButton>
+                ))}
+              </div>
+            </ColorFillCard>
+          )}
         </div>
       </main>
       <SiteFooter />
@@ -150,7 +155,7 @@ export function RegisterPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fullName, email, mobileNumber, password, privacyConsent }),
       });
-      const data = await res.json();
+      const data = await safeReadJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || "Registration failed.");
       navigate("/portal");
     } catch (err) {
@@ -265,8 +270,8 @@ export function ApplyPage() {
           consentGranted: consent,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Unable to submit.");
+      const data = await safeReadJson<{ error?: string; application?: { referenceNumber: string } }>(res);
+      if (!res.ok || !data.application) throw new Error(data.error || "Unable to submit.");
       setRefNo(data.application.referenceNumber);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error submitting.");
@@ -421,7 +426,29 @@ export function ApplyPage() {
                 ) : (
                   <OriginButton
                     type="button"
-                    onClick={() => setStep((s) => Math.min(4, s + 1))}
+                    onClick={() => {
+                      setError("");
+                      if (step === 1) {
+                        if (!Number.isFinite(amount) || amount < product.minAmountInr || amount > product.maxAmountInr) {
+                          setError(`Enter a loan amount between ${formatInr(product.minAmountInr)} and ${formatInr(product.maxAmountInr)}.`);
+                          return;
+                        }
+                        if (!Number.isInteger(tenure) || tenure < product.minTenureMonths || tenure > product.maxTenureMonths) {
+                          setError(`Enter a tenure between ${product.minTenureMonths} and ${product.maxTenureMonths} months.`);
+                          return;
+                        }
+                      } else if (step === 2) {
+                        if (!Number.isFinite(income) || income <= 0) {
+                          setError("Enter a positive net monthly income to continue.");
+                          return;
+                        }
+                        if (!Number.isFinite(existingEmi) || existingEmi < 0) {
+                          setError("Existing EMIs cannot be negative.");
+                          return;
+                        }
+                      }
+                      setStep((s) => Math.min(4, s + 1));
+                    }}
                     className={`h-10 rounded-lg px-5 text-sm font-semibold ${ORIGIN_BTN_SIGNAL}`}
                   >
                     Continue

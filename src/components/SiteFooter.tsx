@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -12,12 +12,21 @@ export function SiteFooter() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [analyticsOptOut, setAnalyticsOptOut] = useState(false);
 
+  useEffect(() => {
+    if (!privacyOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPrivacyOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [privacyOpen]);
+
   if (isNativeApp()) {
     return null;
   }
 
   return (
-    <footer className="border-t border-white/10 bg-[rgba(10,10,10,0.72)] text-[#8b8d98] backdrop-blur-xl">
+    <footer className="border-t border-white/[0.08] bg-[#191a1d] text-[#a8acb5]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-4">

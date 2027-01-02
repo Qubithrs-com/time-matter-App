@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OriginButton } from "@/components/ui/origin-button";
 import { ORIGIN_BTN_DARK_GHOST, ORIGIN_BTN_SIGNAL } from "@/lib/button-presets";
+import { safeReadJson } from "@/lib/api";
 import type { PublicUser } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -153,9 +154,9 @@ const AuthForm = React.forwardRef<HTMLDivElement, AuthFormProps>(
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: emailValue, password: passwordValue }),
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Invalid email or password.");
-        onAuthSuccess?.(data.user as PublicUser);
+        const data = await safeReadJson<{ error?: string; user?: PublicUser }>(res);
+        if (!res.ok || !data.user) throw new Error(data.error || "Invalid email or password.");
+        onAuthSuccess?.(data.user);
       } catch (err) {
         setInternalError(err instanceof Error ? err.message : "Unable to sign in.");
       } finally {
@@ -196,7 +197,7 @@ const AuthForm = React.forwardRef<HTMLDivElement, AuthFormProps>(
       <Card
         ref={ref}
         className={cn(
-          "relative mx-auto w-full max-w-md overflow-hidden rounded-[22px] border border-white/12 bg-[linear-gradient(155deg,rgba(18,20,27,0.92)_0%,rgba(10,11,15,0.88)_100%)] text-[#fcfcfd] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl",
+          "relative mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.09] bg-[#24262b] text-[#f2f2f3]",
           className
         )}
         {...props}

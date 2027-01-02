@@ -13,6 +13,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { QuickEnquiryForm } from "@/components/QuickEnquiryForm";
 import { COMPANY_INFO } from "@/lib/loan-products";
+import { safeReadJson } from "@/lib/api";
 import type { JobPosition } from "@/lib/types";
 
 export function AboutPage() {
@@ -20,8 +21,7 @@ export function AboutPage() {
     <div className="flex min-h-screen flex-col bg-transparent text-[#fcfcfd]">
       <SiteHeader />
       <main className="min-h-[calc(100dvh-66px)] flex-1">
-        <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs">
-          <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#ff3d00]/12 blur-3xl" />
+        <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#191a1d] py-12 text-white">
           <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">About {COMPANY_INFO.brandName}</h1>
             <p className="mt-3 text-sm leading-relaxed text-[#b9bbc6] sm:text-base">
@@ -32,10 +32,13 @@ export function AboutPage() {
         <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
           <ColorFillCard {...CARD_DARK_TO_LIGHT} origin="bottom-left" className="rounded-[22px] p-6 text-sm">
             <div className="space-y-3">
+              <div><span className="font-semibold">Company:</span> <span className="opacity-75">{COMPANY_INFO.brandName}</span></div>
+              <div><span className="font-semibold">CIN:</span> <span className="font-mono opacity-75">{COMPANY_INFO.cin}</span></div>
               <div><span className="font-semibold">Office:</span> <span className="opacity-75">{COMPANY_INFO.officeAddress}</span></div>
-              <div><span className="font-semibold">Hours:</span> <span className="opacity-75">{COMPANY_INFO.hours}</span></div>
+              <div><span className="font-semibold">Typical processing:</span> <span className="opacity-75">{COMPANY_INFO.processingTime}</span></div>
               <div><span className="font-semibold">Phone:</span> <span className="font-mono opacity-75">{COMPANY_INFO.phone}</span></div>
               <div><span className="font-semibold">Email:</span> <span className="opacity-75">{COMPANY_INFO.email}</span></div>
+              <div><span className="font-semibold">Website:</span> <a href={COMPANY_INFO.website} target="_blank" rel="noopener noreferrer" className="opacity-75 underline hover:text-[#ff6b18]">{COMPANY_INFO.website}</a></div>
             </div>
           </ColorFillCard>
         </div>
@@ -50,8 +53,7 @@ export function ContactPage() {
     <div className="flex min-h-screen flex-col bg-transparent text-[#fcfcfd]">
       <SiteHeader />
       <main className="min-h-[calc(100dvh-66px)] flex-1">
-        <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs">
-          <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#ff3d00]/12 blur-3xl" />
+        <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#191a1d] py-12 text-white">
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">Contact and support</h1>
             <p className="mt-2 text-sm text-[#b9bbc6]">Reach our Mumbai desk for loan queries, corporate funding, or portal support.</p>
@@ -91,8 +93,7 @@ export function HowItWorksPage() {
     <div className="flex min-h-screen flex-col bg-transparent text-[#fcfcfd]">
       <SiteHeader />
       <main className="min-h-[calc(100dvh-66px)] flex-1">
-        <section className="relative overflow-hidden border-b border-white/10 bg-[rgba(10,10,10,0.48)] py-12 text-white backdrop-blur-xs">
-          <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#ff3d00]/12 blur-3xl" />
+        <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#191a1d] py-12 text-white">
           <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <h1 className="text-3xl font-semibold tracking-tight text-[#fcfcfd] sm:text-4xl">How it works</h1>
           </div>
@@ -175,8 +176,8 @@ export function GrievancePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ contactName, contactEmail, contactPhone, subject, description }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Unable to submit grievance.");
+      const data = await safeReadJson<{ error?: string; grievance?: { ticketNumber: string } }>(res);
+      if (!res.ok || !data.grievance) throw new Error(data.error || "Unable to submit grievance.");
       setTicket(data.grievance.ticketNumber);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error submitting grievance.");
@@ -288,8 +289,8 @@ export function JoinUsPage() {
       fd.set("positionId", selectedPosId);
       if (resume) fd.set("resume", resume);
       const res = await fetch("/api/v1/hr/applications", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Unable to submit application.");
+      const data = await safeReadJson<{ error?: string; application?: { applicationCode: string } }>(res);
+      if (!res.ok || !data.application) throw new Error(data.error || "Unable to submit application.");
       setAppCode(data.application.applicationCode);
       e.currentTarget.reset();
       setResume(null);
